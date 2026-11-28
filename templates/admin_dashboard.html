@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="dashboard-header">
+        <div>
+            <p class="welcome-text">Welcome back!</p>
+            <h1>Admin Dashboard</h1>
+            <p class="subtitle">Manage your ChargeSpot system from one place.</p>
+        </div>
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Administrator
+        </div>
+    </div>
+
+    <nav>
+        <a href="/admin">Dashboard</a>
+        <a href="/admin/stations">Manage Stations</a>
+        <a href="/admin/chargers">Manage Chargers</a>
+        <a href="/admin/users">Manage Users</a>
+        <a href="/admin/reports">Reports</a>
+        <a href="/logout">Logout</a>
+    </nav>
+
+    <div class="section-heading">
+        <div>
+            <h2>System Overview</h2>
+            <p class="subtitle">A quick overview of your system activity.</p>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-icon green">S</div>
+            <div>
+                <p class="stat-title">Total Stations</p>
+                <h3>{{ stats['total_stations'] }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon blue">C</div>
+            <div>
+                <p class="stat-title">Total Chargers</p>
+                <h3>{{ stats['total_chargers'] }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">U</div>
+            <div>
+                <p class="stat-title">Total Users</p>
+                <h3>{{ stats['total_users'] }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">R</div>
+            <div>
+                <p class="stat-title">Total Reservations</p>
+                <h3>{{ stats['total_reservations'] }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">A</div>
+            <div>
+                <p class="stat-title">Available Chargers</p>
+                <h3>{{ stats['available_chargers'] }}</h3>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon gold">SAR</div>
+            <div>
+                <p class="stat-title">Total Revenue</p>
+                <h3>{{ "%.2f"|format(stats['total_revenue'] or 0) }}</h3>
+                <span class="stat-note">Saudi Riyal</span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="quick-section">
+        <h2>Quick Access</h2>
+        <p class="subtitle">Choose a section to manage.</p>
+
+        <div class="quick-grid">
+            <a href="/admin/stations" class="quick-link">
+                <span>Manage Stations</span>
+                <span class="quick-arrow">→</span>
+            </a>
+
+            <a href="/admin/chargers" class="quick-link">
+                <span>Manage Chargers</span>
+                <span class="quick-arrow">→</span>
+            </a>
+
+            <a href="/admin/users" class="quick-link">
+                <span>Manage Users</span>
+                <span class="quick-arrow">→</span>
+            </a>
+
+            <a href="/admin/reports" class="quick-link">
+                <span>View Reports</span>
+                <span class="quick-arrow">→</span>
+            </a>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

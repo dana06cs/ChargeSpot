@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Stations{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="dashboard-header">
+        <div>
+            <p class="welcome-text">Station Management</p>
+            <h1>Manage Stations</h1>
+            <p class="subtitle">Add, view and manage your charging stations.</p>
+        </div>
+        <div class="admin-label">ChargeSpot Admin</div>
+    </div>
+
+    <nav>
+        <a href="/admin">Dashboard</a>
+        <a href="/admin/stations">Manage Stations</a>
+        <a href="/admin/chargers">Manage Chargers</a>
+        <a href="/admin/users">Manage Users</a>
+        <a href="/admin/reports">Reports</a>
+    </nav>
+
+    <div class="section-heading">
+        <h2>Add New Station</h2>
+        <p class="subtitle">Enter the station details below.</p>
+    </div>
+
+    <div class="card station-form-card">
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-grid">
+                <div>
+                    <label>Station Name</label>
+                    <input type="text" name="stationName"
+                           placeholder="Enter station name" required>
+                </div>
+
+                <div>
+                    <label>Location</label>
+                    <input type="text" name="location"
+                           placeholder="Enter station location" required>
+                </div>
+            </div>
+
+            <button type="submit">+ Add Station</button>
+
+        </form>
+    </div>
+
+    <div class="section-heading">
+        <h2>All Stations</h2>
+        <p class="subtitle">View and manage your registered stations.</p>
+    </div>
+
+    <div class="stations-grid">
+
+        {% for station in stations %}
+
+            <div class="card station-card">
+
+                <div class="station-card-header">
+                    <div class="station-icon">S</div>
+
+                    {% if station['status'] == 'Active' %}
+                        <span class="status-badge active-status">
+                            Active
+                        </span>
+                    {% else %}
+                        <span class="status-badge inactive-status">
+                            Inactive
+                        </span>
+                    {% endif %}
+                </div>
+
+                <h3>{{ station['stationName'] }}</h3>
+
+                <div class="station-info">
+                    <p>
+                        <strong>Station ID:</strong>
+                        {{ station['stationID'] }}
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        {{ station['location'] }}
+                    </p>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('toggle_station',
+                      station_id=station['stationID']) }}">
+
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    {% if station['status'] == 'Active' %}
+                        <button type="submit" class="danger-button">
+                            Deactivate Station
+                        </button>
+                    {% else %}
+                        <button type="submit">
+                            Activate Station
+                        </button>
+                    {% endif %}
+
+                </form>
+
+            </div>
+
+        {% else %}
+
+            <div class="card empty-state">
+                <h3>No Stations Found</h3>
+                <p>Add your first charging station using the form above.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

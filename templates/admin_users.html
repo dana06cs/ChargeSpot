@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="dashboard-header">
+        <div>
+            <p class="welcome-text">User Management</p>
+            <h1>Manage Users</h1>
+            <p class="subtitle">View and manage registered ChargeSpot users.</p>
+        </div>
+        <div class="admin-label">ChargeSpot Admin</div>
+    </div>
+
+    <nav>
+        <a href="/admin">Dashboard</a>
+        <a href="/admin/stations">Manage Stations</a>
+        <a href="/admin/chargers">Manage Chargers</a>
+        <a href="/admin/users">Manage Users</a>
+        <a href="/admin/reports">Reports</a>
+    </nav>
+
+    <div class="section-heading">
+        <h2>All Users</h2>
+        <p class="subtitle">Manage user accounts and their access status.</p>
+    </div>
+
+    <div class="card users-table-card">
+
+        <div class="table-wrapper">
+            <table class="users-table">
+
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for user in users %}
+
+                        <tr>
+                            <td>
+                                <div class="user-name">
+                                    <div class="user-avatar">
+                                        {{ user['name'][0]|upper }}
+                                    </div>
+                                    <div>
+                                        <strong>{{ user['name'] }}</strong>
+                                        <small>#{{ user['userID'] }}</small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>{{ user['email'] }}</td>
+
+                            <td>{{ user['phoneNumber'] or 'Not provided' }}</td>
+
+                            <td>
+                                {% if user['role'] == 'Administrator' %}
+                                    <span class="role-badge admin-role">
+                                        Administrator
+                                    </span>
+                                {% else %}
+                                    <span class="role-badge driver-role">
+                                        Driver
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if user['isActive'] == 1 %}
+                                    <span class="status-badge active-status">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge inactive-status">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if user['userID'] != session['user_id'] %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('toggle_user',
+                                          user_id=user['userID']) }}">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        {% if user['isActive'] == 1 %}
+                                            <button type="submit"
+                                                    class="small-danger-button">
+                                                Deactivate
+                                            </button>
+                                        {% else %}
+                                            <button type="submit"
+                                                    class="small-action-button">
+                                                Activate
+                                            </button>
+                                        {% endif %}
+
+                                    </form>
+
+                                {% else %}
+                                    <span class="current-user-label">
+                                        Your Account
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty-table">
+                                No users found.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

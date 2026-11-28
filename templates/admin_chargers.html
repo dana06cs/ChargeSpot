@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Chargers{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="dashboard-header">
+        <div>
+            <p class="welcome-text">Charger Management</p>
+            <h1>Manage Chargers</h1>
+            <p class="subtitle">Add, monitor and manage your charging units.</p>
+        </div>
+        <div class="admin-label">ChargeSpot Admin</div>
+    </div>
+
+    <nav>
+        <a href="/admin">Dashboard</a>
+        <a href="/admin/stations">Manage Stations</a>
+        <a href="/admin/chargers">Manage Chargers</a>
+        <a href="/admin/users">Manage Users</a>
+        <a href="/admin/reports">Reports</a>
+    </nav>
+
+    <div class="section-heading">
+        <h2>Add New Charger</h2>
+        <p class="subtitle">Enter the charger information below.</p>
+    </div>
+
+    <div class="card charger-form-card">
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Charging Station</label>
+                    <select name="stationID" required>
+                        <option value="">Select Station</option>
+
+                        {% for station in stations %}
+                            <option value="{{ station['stationID'] }}">
+                                {{ station['stationName'] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Connector Type</label>
+                    <input type="text" name="connectorType"
+                           placeholder="Type 2" required>
+                </div>
+
+                <div>
+                    <label>Charging Type</label>
+                    <select name="chargingType" required>
+                        <option value="AC">AC</option>
+                        <option value="DC">DC</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Price Per kWh</label>
+                    <input type="number" name="pricePerKWh"
+                           placeholder="0.00"
+                           min="0" step="0.01" required>
+                </div>
+
+            </div>
+
+            <button type="submit">+ Add Charger</button>
+
+        </form>
+
+    </div>
+
+    <div class="section-heading">
+        <h2>All Chargers</h2>
+        <p class="subtitle">View and update your registered chargers.</p>
+    </div>
+
+    <div class="chargers-grid">
+
+        {% for charger in chargers %}
+
+            <div class="card charger-card">
+
+                <div class="charger-card-header">
+                    <div class="charger-icon">⚡</div>
+
+                    {% if charger['status'] == 'Available' %}
+                        <span class="status-badge active-status">
+                            Available
+                        </span>
+                    {% elif charger['status'] == 'Occupied' %}
+                        <span class="status-badge occupied-status">
+                            Occupied
+                        </span>
+                    {% elif charger['status'] == 'Reserved' %}
+                        <span class="status-badge reserved-status">
+                            Reserved
+                        </span>
+                    {% else %}
+                        <span class="status-badge inactive-status">
+                            Out of Service
+                        </span>
+                    {% endif %}
+                </div>
+
+                <h3>Charger #{{ charger['chargerID'] }}</h3>
+
+                <div class="charger-info">
+                    <p>
+                        <strong>Station:</strong>
+                        {{ charger['stationName'] }}
+                    </p>
+
+                    <p>
+                        <strong>Connector:</strong>
+                        {{ charger['connectorType'] }}
+                    </p>
+
+                    <p>
+                        <strong>Charging Type:</strong>
+                        {{ charger['chargingType'] }}
+                    </p>
+
+                    <p>
+                        <strong>Price:</strong>
+                        {{ "%.2f"|format(charger['pricePerKWh']) }} SAR / kWh
+                    </p>
+                </div>
+
+                <div class="charger-update">
+
+                    <label>Update Charger Status</label>
+
+                    <form method="POST"
+                          action="{{ url_for('update_charger_status',
+                          charger_id=charger['chargerID']) }}">
+
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <select name="status">
+                            <option value="Available">Available</option>
+                            <option value="Occupied">Occupied</option>
+                            <option value="Reserved">Reserved</option>
+                            <option value="Out of Service">Out of Service</option>
+                        </select>
+
+                        <button type="submit">Update Status</button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="card empty-state">
+                <h3>No Chargers Found</h3>
+                <p>Add your first charger using the form above.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

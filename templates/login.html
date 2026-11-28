@@ -1,38 +1,51 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - ChargeSpot</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>ChargeSpot</h1>
-    <h2>Login</h2>
+{% block title %}Login - ChargeSpot{% endblock %}
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p class="{{ category }}">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
+{% block content %}
 
-    <form method="POST" action="{{ url_for('auth.login') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="login-page">
 
-        <label for="email">Email</label><br>
-        <input type="email" id="email" name="email" required><br><br>
+    <div class="login-card">
 
-        <label for="password">Password</label><br>
-        <input type="password" id="password" name="password" required><br><br>
+        <div class="login-logo">
+            <div class="login-icon">CS</div>
+            <h1>ChargeSpot</h1>
+            <p>Welcome back!</p>
+        </div>
 
-        <button type="submit">Login</button>
+        <h2>Login to your account</h2>
+        <p class="login-subtitle">Enter your details to continue</p>
 
-    </form>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="{{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
 
-    <p>
-        Don't have an account?
-        <a href="{{ url_for('auth.register') }}">Register</a>
-    </p>
+        <form method="POST" action="{{ url_for('auth.login') }}">
 
-</body>
-</html>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email"
+                   placeholder="Enter your email" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   placeholder="Enter your password" required>
+
+            <button type="submit" class="login-button">Login</button>
+
+        </form>
+
+        <p class="register-text">
+            Don't have an account?
+            <a href="{{ url_for('auth.register') }}">Create an account</a>
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}
