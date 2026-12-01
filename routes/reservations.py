@@ -67,6 +67,40 @@ def _available_chargers(conn):
     ).fetchall()
 
 
+def _complete_overdue_sessions(conn, charger_id, now):
+    """Close demo sessions whose reservation window has already ended."""
+    overdue = conn.execute(
+        """
+        SELECT cs.sessionID, cs.reservationID, cs.energyConsumed,
+               r.endTime, c.pricePerKWh
+        FROM ChargingSessions AS cs
+        JOIN Reservations AS r ON r.reservationID = cs.reservationID
+        JOIN Chargers AS c ON c.chargerID = r.chargerID
+        WHERE r.chargerID = ? AND cs.status = 'In Progress'
+          AND r.endTime <= ?
+        """,
+        (charger_id, _as_db_time(now)),
+    ).fetchall()
+
+    for stale in overdue:
+        conn.execute(
+            """
+            UPDATE ChargingSessions
+            SET endTime = ?, totalCost = ?, status = 'Completed'
+            WHERE sessionID = ? AND status = 'In Progress'
+            """,
+            (
+                stale["endTime"],
+                round(stale["energyConsumed"] * stale["pricePerKWh"], 2),
+                stale["sessionID"],
+            ),
+        )
+        conn.execute(
+            "UPDATE Reservations SET status = 'Completed' WHERE reservationID = ?",
+            (stale["reservationID"],),
+        )
+
+
 @reservations.route("/", methods=["GET"])
 @role_required("Driver")
 def my_reservations():
@@ -339,6 +373,8 @@ def start_session(reservation_id):
         if existing:
             return redirect(url_for("reservations.session_detail", session_id=existing["sessionID"]))
 
+        _complete_overdue_sessions(conn, row["chargerID"], now)
+        conn.commit()
         occupied = conn.execute(
             """
             SELECT cs.sessionID
