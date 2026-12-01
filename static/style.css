@@ -597,6 +597,271 @@ a {
     overflow: hidden;
 }
 
+/* Driver reservation and charging pages */
+.reservation-form-card {
+    max-width: 980px;
+    padding: 28px;
+}
+
+.reservation-form-card .form-grid {
+    align-items: start;
+    gap: 10px 24px;
+}
+
+.reservation-form-card label,
+.reservation-form-card select,
+.reservation-form-card input {
+    display: block;
+}
+
+.reservation-price-note {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 92px;
+    padding: 15px;
+    margin-top: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #FAFCFA;
+}
+
+.reservation-price-note .stat-icon {
+    width: 48px;
+    height: 48px;
+}
+
+.reservation-price-note strong {
+    color: var(--text);
+}
+
+.reservation-price-note p {
+    margin: 3px 0 0;
+    font-size: 13px;
+}
+
+.reservation-submit {
+    min-width: 210px;
+    margin-top: 12px;
+}
+
+.reservations-table-card {
+    padding: 10px;
+    overflow: hidden;
+}
+
+.reservations-table {
+    min-width: 760px;
+}
+
+.reservations-table td {
+    vertical-align: middle;
+}
+
+.reservations-table td form {
+    display: inline-block;
+    margin: 5px 6px 5px 0;
+}
+
+.reservations-table td form button {
+    padding: 8px 12px;
+}
+
+.reservations-table td > a {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.reservations-table td > a:hover {
+    background: #DCE9DF;
+}
+
+.reservation-empty-state {
+    padding: 42px 20px;
+    text-align: center;
+}
+
+.reservation-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 15px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 25px;
+}
+
+.reservation-empty-state h3 {
+    margin: 15px 0 4px;
+}
+
+.reservation-empty-state p {
+    margin: 0;
+}
+
+.button-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 17px;
+    border-radius: 9px;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.button-link:hover {
+    background: var(--primary-hover);
+}
+
+.button-link span {
+    font-size: 20px;
+}
+
+.reservation-meta {
+    margin: -5px 0 20px;
+}
+
+.reservation-message.success,
+.reservation-message.error {
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+
+.reservation-message.success {
+    color: #39734D;
+    background: #E8F3EB;
+}
+
+.reservation-message.error {
+    color: #A64242;
+    background: #F8EAEA;
+}
+
+.session-card {
+    padding: 28px;
+}
+
+.session-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.session-title-row h2 {
+    margin: 0;
+    font-size: 25px;
+}
+
+.session-title-row .welcome-text {
+    margin-top: 0;
+}
+
+.session-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 22px 0;
+}
+
+.session-summary-item {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #FAFCFA;
+}
+
+.session-summary-item span,
+.session-total span {
+    display: block;
+    color: var(--text-light);
+    font-size: 13px;
+}
+
+.session-summary-item strong {
+    display: block;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+.session-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 20px;
+    border-radius: 10px;
+    background: var(--primary-light);
+}
+
+.session-total strong {
+    color: var(--primary);
+    font-size: 25px;
+}
+
+.session-total small {
+    font-size: 14px;
+}
+
+.session-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.session-actions form {
+    margin: 0;
+}
+
+.session-actions .secondary-button {
+    background: #fff;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+}
+
+.session-actions .secondary-button:hover {
+    background: var(--primary-light);
+}
+
+@media (max-width: 768px) {
+    .reservation-form-card {
+        padding: 18px;
+    }
+
+    .session-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .session-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .session-title-row {
+        flex-direction: column;
+    }
+
+    .session-total {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
 .table-wrapper {
     width: 100%;
     overflow-x: auto;
