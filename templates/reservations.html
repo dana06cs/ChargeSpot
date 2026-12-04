@@ -33,6 +33,7 @@
             <div class="table-wrapper"><table class="reservations-table">
                 <thead>
                     <tr>
+                        <th>Reservation ID</th>
                         <th>Station and charger</th>
                         <th>Reservation time</th>
                         <th>Status</th>
@@ -42,6 +43,7 @@
                 <tbody>
                     {% for item in reservations %}
                     <tr>
+                        <td>#{{ item.reservationID }}</td>
                         <td>
                             <strong>{{ item.stationName }}</strong><br>
                             {{ item.location }}<br>
