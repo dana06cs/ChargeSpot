@@ -288,8 +288,11 @@ from datetime import datetime
 @role_required("Administrator")
 def admin_reports():
 
+    from datetime import datetime, timedelta
+
     conn = get_db_connection()
 
+    # Generate and save a report
     if request.method == "POST":
 
         report_type = request.form.get("reportType")
@@ -310,23 +313,124 @@ def admin_reports():
         ))
 
         conn.commit()
-        flash("Report generated successfully!", "success")
-
         conn.close()
-        return redirect(url_for("admin_reports"))
 
+        flash("Report generated successfully!", "success")
+        return redirect(url_for("admin_reports", period=report_type))
+
+    # Select reporting period
+    period = request.args.get("period", "Monthly")
+
+    if period not in ["Daily", "Weekly", "Monthly"]:
+        period = "Monthly"
+
+    today = datetime.now().date()
+
+    if period == "Daily":
+        start_date = today
+        end_date = today + timedelta(days=1)
+
+    elif period == "Weekly":
+        start_date = today - timedelta(days=6)
+        end_date = today + timedelta(days=1)
+
+    else:
+        start_date = today.replace(day=1)
+
+        if today.month == 12:
+            end_date = today.replace(
+                year=today.year + 1, month=1, day=1
+            )
+        else:
+            end_date = today.replace(
+                month=today.month + 1, day=1
+            )
+
+    start = start_date.strftime("%Y-%m-%d")
+    end = end_date.strftime("%Y-%m-%d")
+
+    # General statistics
     stats = conn.execute("""
         SELECT
-            (SELECT COUNT(*) FROM ChargingStations) AS total_stations,
-            (SELECT COUNT(*) FROM Chargers) AS total_chargers,
-            (SELECT COUNT(*) FROM Users WHERE role = 'Driver') AS total_users,
-            (SELECT COUNT(*) FROM Reservations) AS total_reservations,
+            (SELECT COUNT(*) FROM ChargingStations)
+                AS total_stations,
+
+            (SELECT COUNT(*) FROM Chargers)
+                AS total_chargers,
+
+            (SELECT COUNT(*) FROM Users WHERE role = 'Driver')
+                AS total_users,
+
+            (SELECT COUNT(*) FROM Reservations)
+                AS total_reservations,
+
             (SELECT COUNT(*) FROM ChargingSessions
-             WHERE status = 'Completed') AS completed_sessions,
+             WHERE status = 'Completed')
+                AS completed_sessions,
+
             (SELECT COALESCE(SUM(amount), 0) FROM Payments
-             WHERE paymentStatus = 'Successful') AS total_revenue
+             WHERE paymentStatus = 'Successful')
+                AS total_revenue
     """).fetchone()
 
+    # 1. Station Usage Report
+    station_usage = conn.execute("""
+        SELECT
+            ChargingStations.stationName,
+            COUNT(ChargingSessions.sessionID) AS total_sessions
+        FROM ChargingStations
+        LEFT JOIN Chargers
+            ON ChargingStations.stationID = Chargers.stationID
+        LEFT JOIN Reservations
+            ON Chargers.chargerID = Reservations.chargerID
+        LEFT JOIN ChargingSessions
+            ON Reservations.reservationID = ChargingSessions.reservationID
+            AND date(ChargingSessions.startTime) >= ?
+            AND date(ChargingSessions.startTime) < ?
+        GROUP BY ChargingStations.stationID,
+                 ChargingStations.stationName
+        ORDER BY total_sessions DESC
+    """, (start, end)).fetchall()
+
+    # 2. Reservation Report
+    reservation_report = conn.execute("""
+        SELECT status, COUNT(*) AS total
+        FROM Reservations
+        WHERE date(startTime) >= ?
+          AND date(startTime) < ?
+        GROUP BY status
+        ORDER BY status
+    """, (start, end)).fetchall()
+
+    # 3. Charging Session Report
+    session_report = conn.execute("""
+        SELECT
+            status,
+            COUNT(*) AS total_sessions,
+            COALESCE(SUM(energyConsumed), 0) AS total_energy
+        FROM ChargingSessions
+        WHERE date(startTime) >= ?
+          AND date(startTime) < ?
+        GROUP BY status
+        ORDER BY status
+    """, (start, end)).fetchall()
+
+    # 4. Revenue Report
+    revenue_report = conn.execute("""
+        SELECT
+            date(paymentDate) AS payment_day,
+            COUNT(*) AS total_payments,
+            COALESCE(SUM(amount), 0) AS total_revenue
+        FROM Payments
+        WHERE paymentStatus = 'Successful'
+          AND paymentDate IS NOT NULL
+          AND date(paymentDate) >= ?
+          AND date(paymentDate) < ?
+        GROUP BY date(paymentDate)
+        ORDER BY payment_day
+    """, (start, end)).fetchall()
+
+    # Previous generated reports
     reports = conn.execute("""
         SELECT UsageReports.*, Users.name AS adminName
         FROM UsageReports
@@ -339,7 +443,12 @@ def admin_reports():
     return render_template(
         "admin_reports.html",
         stats=stats,
-        reports=reports
+        reports=reports,
+        period=period,
+        station_usage=station_usage,
+        reservation_report=reservation_report,
+        session_report=session_report,
+        revenue_report=revenue_report
     )
 
 if __name__ == "__main__":

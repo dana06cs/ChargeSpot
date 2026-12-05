@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Reports{% endblock %}
+{% block title %}Reports - ChargeSpot{% endblock %}
 
 {% block content %}
 
@@ -8,14 +8,13 @@
 
     <div class="dashboard-header">
         <div>
-            <p class="welcome-text">Reports & Analytics</p>
-            <h1>Reports</h1>
-            <p class="subtitle">View system statistics and generate usage reports.</p>
+            <h1>Reports & Analytics</h1>
+            <p>Monitor charging stations, reservations and revenue.</p>
         </div>
-        <div class="admin-label">ChargeSpot Admin</div>
     </div>
 
-    <nav>
+<!-- Admin Navigation -->
+    <nav class="admin-nav">
         <a href="/admin">Dashboard</a>
         <a href="/admin/stations">Manage Stations</a>
         <a href="/admin/chargers">Manage Chargers</a>
@@ -23,82 +22,307 @@
         <a href="/admin/reports">Reports</a>
     </nav>
 
-    <div class="section-heading">
-        <h2>System Statistics</h2>
-        <p class="subtitle">An overview of ChargeSpot performance.</p>
-    </div>
 
+
+    <!-- General Statistics -->
     <div class="stats-grid">
 
         <div class="stat-card">
-            <div class="stat-icon green">S</div>
-            <div>
-                <p class="stat-title">Total Stations</p>
-                <h3>{{ stats['total_stations'] }}</h3>
-            </div>
+            <h3>Total Stations</h3>
+            <p>{{ stats['total_stations'] }}</p>
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon blue">C</div>
-            <div>
-                <p class="stat-title">Total Chargers</p>
-                <h3>{{ stats['total_chargers'] }}</h3>
-            </div>
+            <h3>Total Chargers</h3>
+            <p>{{ stats['total_chargers'] }}</p>
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon purple">D</div>
-            <div>
-                <p class="stat-title">Total Drivers</p>
-                <h3>{{ stats['total_users'] }}</h3>
-            </div>
+            <h3>Total Users</h3>
+            <p>{{ stats['total_users'] }}</p>
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon orange">R</div>
-            <div>
-                <p class="stat-title">Total Reservations</p>
-                <h3>{{ stats['total_reservations'] }}</h3>
-            </div>
+            <h3>Total Reservations</h3>
+            <p>{{ stats['total_reservations'] }}</p>
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon green">✓</div>
-            <div>
-                <p class="stat-title">Completed Sessions</p>
-                <h3>{{ stats['completed_sessions'] }}</h3>
-            </div>
+            <h3>Completed Sessions</h3>
+            <p>{{ stats['completed_sessions'] }}</p>
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon gold">SAR</div>
-            <div>
-                <p class="stat-title">Total Revenue</p>
-                <h3>{{ "%.2f"|format(stats['total_revenue'] or 0) }}</h3>
-                <span class="stat-note">Saudi Riyal</span>
-            </div>
+            <h3>Total Revenue</h3>
+            <p>{{ "%.2f"|format(stats['total_revenue']) }}</p>
         </div>
 
     </div>
 
-    <div class="section-heading report-heading">
-        <h2>Generate New Report</h2>
-        <p class="subtitle">Choose a reporting period to create a new report.</p>
+    <!-- Period Filter -->
+    <h2 class="report-heading">Usage Analytics</h2>
+
+    <form method="GET" class="report-form-card">
+
+        <label for="period">Select Report Period</label>
+
+        <select name="period" id="period" onchange="this.form.submit()">
+
+            <option value="Daily" {% if period == 'Daily' %}selected{% endif %}>
+                Daily
+            </option>
+
+            <option value="Weekly" {% if period == 'Weekly' %}selected{% endif %}>
+                Weekly
+            </option>
+
+            <option value="Monthly" {% if period == 'Monthly' %}selected{% endif %}>
+                Monthly
+            </option>
+
+        </select>
+
+    </form>
+
+    <!-- Station Usage -->
+    <h2 class="report-heading">Station Usage</h2>
+
+    <div class="card report-chart-card">
+        <canvas id="stationChart"></canvas>
     </div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Station Name</th>
+                    <th>Total Sessions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in station_usage %}
+                <tr>
+                    <td>{{ item['stationName'] }}</td>
+                    <td>{{ item['total_sessions'] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="2">No station data available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+<!-- Reservation Report -->
+
+<div class="card report-table-card">
+
+    <h3>Reservation Report</h3>
+
+    <!-- Reservation Chart -->
+    <div class="report-chart-card">
+        <canvas id="reservationChart"></canvas>
+    </div>
+
+    <!-- Reservation Data -->
+    <script type="application/json" id="reservation-data">
+        {{ reservation_report | tojson }}
+    </script>
+
+    <!-- Reservation Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>Status</th>
+                <th>Total Reservations</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in reservation_report %}
+            <tr>
+                <td>{{ item['status'] }}</td>
+                <td>{{ item['total'] }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2">No reservation data available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+<!-- Reservation Chart JavaScript -->
+<script>
+    const reservationData = JSON.parse(
+        document.getElementById('reservation-data').textContent
+    );
+
+    const reservationLabels = reservationData.length > 0
+        ? reservationData.map(item => item.status)
+        : ['No Reservations'];
+
+    const reservationValues = reservationData.length > 0
+        ? reservationData.map(item => item.total)
+        : [0];
+
+    new Chart(document.getElementById('reservationChart'), {
+        type: 'bar',
+
+        data: {
+            labels: reservationLabels,
+            datasets: [{
+                label: 'Total Reservations',
+                data: reservationValues,
+                backgroundColor: '#315C48',
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+<!-- Reservation Chart JavaScript -->
+<script>
+    const reservationData = JSON.parse(
+        document.getElementById('reservation-data').textContent
+    );
+
+    const reservationLabels = reservationData.length > 0
+        ? reservationData.map(item => item.status)
+        : ['No Reservations'];
+
+    const reservationValues = reservationData.length > 0
+        ? reservationData.map(item => item.total)
+        : [0];
+
+    new Chart(document.getElementById('reservationChart'), {
+        type: 'bar',
+
+        data: {
+            labels: reservationLabels,
+            datasets: [{
+                label: 'Total Reservations',
+                data: reservationValues,
+                backgroundColor: '#315C48',
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+    <!-- Charging Session Report -->
+    <h2 class="report-heading">Charging Session Report</h2>
+
+    <div class="card report-chart-card">
+        <canvas id="sessionChart"></canvas>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>Total Sessions</th>
+                    <th>Energy Consumed (kWh)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in session_report %}
+                <tr>
+                    <td>{{ item['status'] }}</td>
+                    <td>{{ item['total_sessions'] }}</td>
+                    <td>{{ "%.2f"|format(item['total_energy']) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3">No charging session data available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Revenue Report -->
+    <h2 class="report-heading">Revenue Report</h2>
+
+    <div class="card report-chart-card">
+        <canvas id="revenueChart"></canvas>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Payment Date</th>
+                    <th>Total Payments</th>
+                    <th>Total Revenue</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in revenue_report %}
+                <tr>
+                    <td>{{ item['payment_day'] }}</td>
+                    <td>{{ item['total_payments'] }}</td>
+                    <td>{{ "%.2f"|format(item['total_revenue']) }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3">No revenue data available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Generate Report -->
+    <h2 class="report-heading">Generate Report</h2>
 
     <div class="card report-form-card">
 
         <form method="POST">
 
-            <input type="hidden" name="csrf_token"
-                   value="{{ csrf_token() }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-            <label>Report Type</label>
+            <label for="reportType">Report Type</label>
 
-            <select name="reportType" required>
-                <option value="Daily">Daily Report</option>
-                <option value="Weekly">Weekly Report</option>
-                <option value="Monthly">Monthly Report</option>
+            <select name="reportType" id="reportType" required>
+                <option value="Daily">Daily</option>
+                <option value="Weekly">Weekly</option>
+                <option value="Monthly" selected>Monthly</option>
             </select>
 
             <button type="submit">Generate Report</button>
@@ -107,69 +331,166 @@
 
     </div>
 
-    <div class="section-heading report-heading">
-        <h2>Previous Reports</h2>
-        <p class="subtitle">Review previously generated reports.</p>
-    </div>
+    <!-- Previous Reports -->
+    <h2 class="report-heading">Previous Reports</h2>
 
-    <div class="card users-table-card">
+    <div class="card">
 
-        <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Report ID</th>
+                    <th>Generated Date</th>
+                    <th>Report Type</th>
+                    <th>Admin Name</th>
+                </tr>
+            </thead>
 
-            <table class="users-table">
-
-                <thead>
-                    <tr>
-                        <th>Report ID</th>
-                        <th>Report Type</th>
-                        <th>Generated Date</th>
-                        <th>Generated By</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for report in reports %}
-
-                        <tr>
-                            <td>#{{ report['reportID'] }}</td>
-
-                            <td>
-                                <span class="report-type-badge
-                                    {% if report['reportType'] == 'Daily' %}
-                                        daily-report
-                                    {% elif report['reportType'] == 'Weekly' %}
-                                        weekly-report
-                                    {% else %}
-                                        monthly-report
-                                    {% endif %}">
-                                    {{ report['reportType'] }}
-                                </span>
-                            </td>
-
-                            <td>{{ report['generatedDate'] }}</td>
-
-                            <td>{{ report['adminName'] }}</td>
-                        </tr>
-
-                    {% else %}
-
-                        <tr>
-                            <td colspan="4" class="empty-table">
-                                No reports generated yet.
-                            </td>
-                        </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td>{{ report['reportID'] }}</td>
+                    <td>{{ report['generatedDate'] }}</td>
+                    <td>{{ report['reportType'] }}</td>
+                    <td>{{ report['adminName'] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No reports generated yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
 
     </div>
 
 </div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    // Station Data
+    const chartStationLabels = {{ station_usage | map(attribute='stationName') | list | tojson }};
+    const chartStationValues = {{ station_usage | map(attribute='total_sessions') | list | tojson }};
+
+    // Reservation Data
+    const chartReservationLabels = {{ reservation_report | map(attribute='status') | list | tojson }};
+    const chartReservationValues = {{ reservation_report | map(attribute='total') | list | tojson }};
+
+    // Charging Session Data
+    const chartSessionLabels = {{ session_report | map(attribute='status') | list | tojson }};
+    const chartSessionValues = {{ session_report | map(attribute='total_sessions') | list | tojson }};
+    const chartEnergyValues = {{ session_report | map(attribute='total_energy') | list | tojson }};
+
+    // Revenue Data
+    const chartRevenueLabels = {{ revenue_report | map(attribute='payment_day') | list | tojson }};
+    const chartRevenueValues = {{ revenue_report | map(attribute='total_revenue') | list | tojson }};
+
+
+    // Station Usage Chart
+    new Chart(document.getElementById('stationChart'), {
+        type: 'bar',
+        data: {
+            labels: chartStationLabels,
+            datasets: [{
+                label: 'Charging Sessions',
+                data: chartStationValues,
+                backgroundColor: '#315C48'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+
+    // Reservation Chart
+    new Chart(document.getElementById('reservationChart'), {
+        type: 'doughnut',
+        data: {
+            labels: chartReservationLabels,
+            datasets: [{
+                label: 'Reservations',
+                data: chartReservationValues,
+                backgroundColor: [
+                    '#315C48',
+                    '#91B39B',
+                    '#E8B66D',
+                    '#8A9BA8',
+                    '#A89BC4'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+
+    // Charging Session Chart
+    new Chart(document.getElementById('sessionChart'), {
+        type: 'bar',
+        data: {
+            labels: chartSessionLabels,
+            datasets: [
+                {
+                    label: 'Total Sessions',
+                    data: chartSessionValues,
+                    backgroundColor: '#315C48',
+                    yAxisID: 'y'
+                },
+                {
+                    label: 'Energy Consumed (kWh)',
+                    data: chartEnergyValues,
+                    backgroundColor: '#E8B66D',
+                    yAxisID: 'y1'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    position: 'left'
+                },
+                y1: {
+                    beginAtZero: true,
+                    position: 'right',
+                    grid: {
+                        drawOnChartArea: false
+                    }
+                }
+            }
+        }
+    });
+
+
+    // Revenue Chart
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'line',
+        data: {
+            labels: chartRevenueLabels,
+            datasets: [{
+                label: 'Revenue',
+                data: chartRevenueValues,
+                borderColor: '#315C48',
+                backgroundColor: '#E8F0EA',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+</script>
 
 {% endblock %}
