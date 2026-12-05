@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Charging Session | ChargeSpot{% endblock %}
+
+{% block content %}
+<main class="container">
+    <header class="dashboard-header">
+        <div><p class="welcome-text">Charging in Progress</p><h1>Charging Session</h1><p class="subtitle">Track demo energy use and the estimated session cost.</p></div>
+        <div class="admin-label"><span class="admin-dot"></span>Driver</div>
+    </header>
+    <nav aria-label="Driver navigation">
+        <a href="{{ url_for('driver_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('reservations.my_reservations') }}">My Reservations</a>
+        <a href="{{ url_for('reservations.new_reservation') }}">Reserve a Charger</a>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="reservation-message {{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="session-card card">
+        <div class="session-title-row"><div><p class="welcome-text">{{ charging_session.stationName }}</p><h2>Charger {{ charging_session.chargerID }}</h2></div><span class="status-badge {% if charging_session.status == 'In Progress' %}occupied-status{% else %}active-status{% endif %}">{{ charging_session.status }}</span></div>
+        <div class="session-summary-grid">
+            <div class="session-summary-item"><span>Session ID</span><strong>#{{ charging_session.sessionID }}</strong></div>
+            <div class="session-summary-item"><span>Energy used</span><strong>{{ "%.1f"|format(charging_session.energyConsumed) }} kWh{% if charging_session.batteryCapacity %} / {{ "%.1f"|format(charging_session.batteryCapacity) }}{% endif %}</strong></div>
+            <div class="session-summary-item"><span>Price</span><strong>{{ "%.2f"|format(charging_session.pricePerKWh) }} SAR/kWh</strong></div>
+            <div class="session-summary-item"><span>Reserved time</span><strong>{{ charging_session.reservationStart }} – {{ charging_session.reservationEnd }}</strong></div>
+        </div>
+        <div class="session-total"><span>Estimated total</span><strong>{{ "%.2f"|format(charging_session.totalCost) }} <small>SAR</small></strong></div>
+
+        {% if charging_session.status == 'In Progress' %}
+            <p class="subtitle">Demo mode · each press adds 1 kWh to this session.</p>
+            <div class="session-actions">
+                {% if not charging_session.batteryCapacity or charging_session.energyConsumed < charging_session.batteryCapacity %}
+                    <form method="post" action="{{ url_for('reservations.add_simulated_energy', session_id=charging_session.sessionID) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit">Add 1 kWh</button>
+                    </form>
+                {% else %}
+                    <p class="success">Battery capacity reached. End the session to continue.</p>
+                {% endif %}
+                <form method="post" action="{{ url_for('reservations.end_session', session_id=charging_session.sessionID) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="secondary-button">End charging</button>
+                </form>
+            </div>
+        {% else %}
+            <p>Your session is complete. The final cost is ready for payment.</p>
+            <a href="/payment?session_id={{ charging_session.sessionID }}">Continue to payment</a>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

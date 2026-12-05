@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Change Reservation | ChargeSpot{% endblock %}
+
+{% block content %}
+<main class="container">
+    <header class="dashboard-header">
+        <div><p class="welcome-text">Driver Services</p><h1>Change Reservation</h1><p class="subtitle">Choose a new time for this booking.</p></div>
+        <div class="admin-label"><span class="admin-dot"></span>Driver</div>
+    </header>
+    <nav aria-label="Driver navigation">
+        <a href="{{ url_for('driver_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('reservations.my_reservations') }}">My Reservations</a>
+        <a href="{{ url_for('reservations.new_reservation') }}">Reserve a Charger</a>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="reservation-message {{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="section-heading"><h2>Booking Details</h2><p class="subtitle">{{ reservation.stationName }} · Charger {{ reservation.chargerID }}</p></section>
+    <section class="card reservation-form-card">
+        <h2>{{ reservation.stationName }} — Charger {{ reservation.chargerID }}</h2>
+        <p class="reservation-meta">{{ reservation.connectorType }} · {{ reservation.chargingType }} ·
+           {{ "%.2f"|format(reservation.pricePerKWh) }} SAR/kWh</p>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="startTime">Start time</label>
+            <input id="startTime" name="startTime" type="datetime-local"
+                   value="{{ form_start_value or start_value }}" min="{{ min_time }}" required>
+            <label for="endTime">End time</label>
+            <input id="endTime" name="endTime" type="datetime-local"
+                   value="{{ form_end_value or end_value }}" min="{{ min_time }}" required>
+            <button type="submit">Save new time</button>
+        </form>
+    </section>
+</main>
+{% endblock %}

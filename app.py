@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from flask_wtf.csrf import CSRFProtect
 from routes.auth import auth, role_required
+from routes.reservations import reservations
 from database import get_db_connection
 from datetime import datetime
 
@@ -18,6 +19,7 @@ csrf = CSRFProtect(app)
 
 app.register_blueprint(auth)
 app.register_blueprint(driver)
+app.register_blueprint(reservations)
 
 
 @app.route("/")
