@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}My Reservations | ChargeSpot{% endblock %}
+
+{% block content %}
+<main class="container">
+    <header class="dashboard-header">
+        <div>
+            <p class="welcome-text">Your ChargeSpot Activity</p>
+            <h1>My Reservations</h1>
+            <p class="subtitle">Review your bookings, check in, and open charging sessions.</p>
+        </div>
+        <div class="admin-label"><span class="admin-dot"></span>Driver</div>
+    </header>
+    <nav aria-label="Driver navigation">
+        <a href="{{ url_for('driver_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('reservations.my_reservations') }}">My Reservations</a>
+        <a href="{{ url_for('reservations.new_reservation') }}">Reserve a Charger</a>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="reservation-message {{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="section-heading">
+        <h2>Booking History</h2>
+        <p class="subtitle">Your bookings and their current status.</p>
+    </section>
+    <section class="card reservations-table-card">
+        {% if reservations %}
+            <div class="table-wrapper"><table class="reservations-table">
+                <thead>
+                    <tr>
+                        <th>Reservation ID</th>
+                        <th>Station and charger</th>
+                        <th>Reservation time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in reservations %}
+                    <tr>
+                        <td>#{{ item.reservationID }}</td>
+                        <td>
+                            <strong>{{ item.stationName }}</strong><br>
+                            {{ item.location }}<br>
+                            Charger {{ item.chargerID }} · {{ item.connectorType }} · {{ item.chargingType }}
+                        </td>
+                        <td>{{ item.startTime }} – {{ item.endTime }}</td>
+                        <td>{{ item.status }}</td>
+                        <td>
+                            {% if item.status == 'Confirmed' %}
+                                <a href="{{ url_for('reservations.edit_reservation', reservation_id=item.reservationID) }}">Change time</a>
+                                <form method="post" action="{{ url_for('reservations.cancel_reservation', reservation_id=item.reservationID) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit">Cancel</button>
+                                </form>
+                                <form method="post" action="{{ url_for('reservations.check_in', reservation_id=item.reservationID) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit">Check in</button>
+                                </form>
+                            {% elif item.status == 'Checked In' and not item.sessionID %}
+                                <form method="post" action="{{ url_for('reservations.start_session', reservation_id=item.reservationID) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit">Start charging</button>
+                                </form>
+                            {% elif item.sessionID %}
+                                <a href="{{ url_for('reservations.session_detail', session_id=item.sessionID) }}">View session</a>
+                            {% else %}
+                                <span>—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+        {% else %}
+            <div class="reservation-empty-state"><span class="reservation-empty-icon">⚡</span><h3>No reservations yet</h3><p>Reserve a charger to see your bookings here.</p></div>
+        {% endif %}
+    </section>
+
+    <a href="{{ url_for('reservations.new_reservation') }}" class="button-link">Reserve a Charger <span>→</span></a>
+</main>
+{% endblock %}

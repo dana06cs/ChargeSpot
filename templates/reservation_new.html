@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Reserve a Charger | ChargeSpot{% endblock %}
+
+{% block content %}
+<main class="container">
+    <header class="dashboard-header">
+        <div>
+            <p class="welcome-text">Driver Services</p>
+            <h1>Reserve a Charger</h1>
+            <p class="subtitle">Choose an active charger and reserve a time that works for you.</p>
+        </div>
+        <div class="admin-label"><span class="admin-dot"></span>Driver</div>
+    </header>
+    <nav aria-label="Driver navigation">
+        <a href="{{ url_for('driver_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('reservations.my_reservations') }}">My Reservations</a>
+        <a href="{{ url_for('reservations.new_reservation') }}">Reserve a Charger</a>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="reservation-message {{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="section-heading">
+        <h2>Booking Details</h2>
+        <p class="subtitle">Select a station, charger, and reservation period.</p>
+    </section>
+    <section class="card reservation-form-card">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-grid">
+            <div><label for="charger_id">Station and charger</label>
+            <select id="charger_id" name="charger_id" required>
+                <option value="">Select a charger</option>
+                {% for charger in chargers %}
+                    <option value="{{ charger.chargerID }}"
+                        {% if selected_charger|string == charger.chargerID|string %}selected{% endif %}>
+                        {{ charger.stationName }} — Charger {{ charger.chargerID }}
+                        ({{ charger.connectorType }}, {{ charger.chargingType }},
+                        {{ "%.2f"|format(charger.pricePerKWh) }} SAR/kWh)
+                    </option>
+                {% endfor %}
+            </select>
+
+            {% if not chargers %}
+                <p>No active chargers are available to reserve right now.</p>
+            {% endif %}
+            </div>
+
+            <div class="reservation-price-note">
+                <span class="stat-icon green">⚡</span>
+                <div><strong>Live availability</strong><p>Only active stations and chargers can be selected.</p></div>
+            </div>
+
+            <div>
+            <label for="startTime">Start time</label>
+            <input id="startTime" name="startTime" type="datetime-local"
+                   value="{{ start_value }}" min="{{ min_time }}" required>
+            </div>
+
+            <div>
+            <label for="endTime">End time</label>
+            <input id="endTime" name="endTime" type="datetime-local"
+                   value="{{ end_value }}" min="{{ min_time }}" required>
+            </div>
+            </div>
+
+            <button type="submit" class="reservation-submit" {% if not chargers %}disabled{% endif %}>Confirm reservation</button>
+        </form>
+    </section>
+</main>
+{% endblock %}
