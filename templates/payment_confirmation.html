@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Payment | ChargeSpot{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Complete Your Payment</h1>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="card"><strong>{{ message }}</strong></div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Charging Session Details</h2>
+        <p><strong>Session ID:</strong> {{ charging_session.sessionID }}</p>
+        <p><strong>Station:</strong> {{ charging_session.stationName }}</p>
+        <p><strong>Charger:</strong> {{ charging_session.connectorType }} ({{ charging_session.chargingType }})</p>
+        <p><strong>Energy Consumed:</strong> {{ "%.2f"|format(charging_session.energyConsumed) }} kWh</p>
+        <p><strong>Total Cost:</strong> {{ "%.2f"|format(charging_session.totalCost) }} SAR</p>
+
+        {% if charging_session.paymentStatus == 'Failed' %}
+            <p><strong>Previous payment failed. You can try again.</strong></p>
+        {% endif %}
+
+        {% if charging_session.paymentStatus == 'Successful' %}
+            <p><strong>This session has already been paid.</strong></p>
+            <a href="{{ url_for('payment_history.payment_confirmation', payment_id=charging_session.paymentID) }}">View payment confirmation</a>
+        {% else %}
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="paymentMethod">Payment Method</label>
+                <select id="paymentMethod" name="paymentMethod" required>
+                    <option value="">Select a method</option>
+                    {% for method in payment_methods %}
+                    <option value="{{ method }}" {% if saved_method == method %}selected{% endif %}>{{ method }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Pay Now</button>
+            </form>
+            <p>Demo payment only. No real bank or card details are collected.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

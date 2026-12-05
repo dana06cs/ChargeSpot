@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Payment Confirmation | ChargeSpot{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1>Payment Confirmation</h1>
+
+        {% if payment.paymentStatus == 'Successful' %}
+            <p><strong>Payment completed successfully.</strong></p>
+        {% else %}
+            <p><strong>Payment failed. Please try again.</strong></p>
+            <a href="{{ url_for('payment_history.payment_page', session_id=payment.sessionID) }}">Retry Payment</a>
+        {% endif %}
+
+        <p><strong>Payment ID:</strong> {{ payment.paymentID }}</p>
+        <p><strong>Session ID:</strong> {{ payment.sessionID }}</p>
+        <p><strong>Amount:</strong> {{ "%.2f"|format(payment.amount) }} SAR</p>
+        <p><strong>Payment Method:</strong> {{ payment.paymentMethod }}</p>
+        <p><strong>Payment Date:</strong> {{ payment.paymentDate or "—" }}</p>
+        <p><strong>Payment Status:</strong> {{ payment.paymentStatus }}</p>
+
+        <a href="{{ url_for('payment_history.charging_payment_history') }}">View Charging & Payment History</a>
+    </div>
+</div>
+{% endblock %}

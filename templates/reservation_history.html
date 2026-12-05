@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Saved Payment Method | ChargeSpot{% endblock %}
+{% block content %}
+<div class="container">
+    <h1>Saved Payment Method</h1>
+    <div class="card">
+        <p>Choose a preferred payment method for future payments.</p>
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="paymentMethod">Preferred Method</label>
+            <select id="paymentMethod" name="paymentMethod">
+                <option value="">No saved method</option>
+                {% for method in payment_methods %}
+                <option value="{{ method }}" {% if saved_method == method %}selected{% endif %}>{{ method }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Save Preference</button>
+        </form>
+        <p>Only the payment method type is saved. No card numbers or sensitive bank details are stored.</p>
+    </div>
+</div>
+{% endblock %}
