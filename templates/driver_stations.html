@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}Find Stations - ChargeSpot{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>Find Charging Stations</h1>
+
+    <nav>
+        <a href="{{ url_for('driver_dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('driver.stations') }}">
+            Find Stations
+        </a>
+    </nav>
+
+    <div class="card">
+
+        <h2>Search & Filter</h2>
+
+        <form method="GET">
+
+            <label>Search</label>
+            <input type="text" name="search"
+                   value="{{ search }}"
+                   placeholder="Station name or location">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Connector Type</label>
+
+                    <select name="connector">
+                        <option value="">All Connectors</option>
+
+                        {% for item in connectors %}
+                        <option value="{{ item.connectorType }}"
+                            {% if connector == item.connectorType %}
+                            selected
+                            {% endif %}>
+                            {{ item.connectorType }}
+                        </option>
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <div>
+                    <label>Charging Type</label>
+
+                    <select name="charging_type">
+                        <option value="">All Types</option>
+
+                        <option value="AC"
+                            {% if charging_type == 'AC' %}
+                            selected
+                            {% endif %}>AC</option>
+
+                        <option value="DC"
+                            {% if charging_type == 'DC' %}
+                            selected
+                            {% endif %}>DC</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Availability</label>
+
+                    <select name="status">
+                        <option value="">All Statuses</option>
+
+                        {% for item in ['Available', 'Occupied',
+                        'Reserved', 'Out of Service'] %}
+
+                        <option value="{{ item }}"
+                            {% if status == item %}
+                            selected
+                            {% endif %}>
+                            {{ item }}
+                        </option>
+
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit">Search</button>
+
+            <a href="{{ url_for('driver.stations') }}">
+                Clear Filters
+            </a>
+
+        </form>
+
+    </div>
+
+    <h2>Search Results ({{ stations|length }} chargers)</h2>
+
+    <div class="stations-grid">
+
+        {% for station in stations %}
+
+        <div class="card station-card">
+
+            <div class="station-card-header">
+
+                <div class="station-icon">CS</div>
+
+                <span class="status-badge
+                    {% if station.status == 'Available' %}
+                    active-status
+                    {% elif station.status == 'Reserved' %}
+                    reserved-status
+                    {% elif station.status == 'Occupied' %}
+                    occupied-status
+                    {% else %}
+                    inactive-status
+                    {% endif %}">
+
+                    {{ station.status }}
+
+                </span>
+
+            </div>
+
+            <h3>{{ station.stationName }}</h3>
+
+            <div class="station-info">
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ station.location }}
+                </p>
+
+                <p>
+                    <strong>Connector:</strong>
+                    {{ station.connectorType }}
+                </p>
+
+                <p>
+                    <strong>Charging Type:</strong>
+                    {{ station.chargingType }}
+                </p>
+
+                <p>
+                    <strong>Price:</strong>
+                    {{ station.pricePerKWh }} SAR/kWh
+                </p>
+                <a class="quick-link"
+   href="{{ url_for('driver.station_details',
+   station_id=station.stationID) }}">
+    View Details →
+</a>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="card empty-state">
+            <p>No charging stations found.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

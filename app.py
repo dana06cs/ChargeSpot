@@ -1,3 +1,4 @@
+from routes.driver import driver
 import os
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, session, flash
@@ -17,6 +18,7 @@ app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 csrf = CSRFProtect(app)
 
 app.register_blueprint(auth)
+app.register_blueprint(driver)
 app.register_blueprint(reservations)
 
 

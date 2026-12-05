@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Station Details - ChargeSpot{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>Station Details</h1>
+
+    <nav>
+        <a href="{{ url_for('driver_dashboard') }}">
+            Dashboard
+        </a>
+        <a href="{{ url_for('driver.stations') }}">
+            Find Stations
+        </a>
+    </nav>
+
+    <div class="card">
+
+        <h2>{{ station.stationName }}</h2>
+
+        <p>
+            <strong>Location:</strong>
+            {{ station.location }}
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+            {{ station.status }}
+        </p>
+
+        <p>
+            <strong>Total Chargers:</strong>
+            {{ chargers|length }}
+        </p>
+
+        {% if station.latitude is not none
+              and station.longitude is not none %}
+
+        <a href="https://www.google.com/maps?q={{ station.latitude }},{{ station.longitude }}"
+           target="_blank" rel="noopener noreferrer">
+            View Location on Google Maps
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    <h2>Chargers</h2>
+
+    <div class="stations-grid">
+
+        {% for charger in chargers %}
+
+        <div class="card station-card">
+
+            <h3>Charger #{{ charger.chargerID }}</h3>
+
+            <p>
+                <strong>Connector:</strong>
+                {{ charger.connectorType }}
+            </p>
+
+            <p>
+                <strong>Charging Type:</strong>
+                {{ charger.chargingType }}
+            </p>
+
+            <p>
+                <strong>Price:</strong>
+                {{ charger.pricePerKWh }} SAR/kWh
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                {{ charger.status }}
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <p>No chargers found.</p>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{{ url_for('driver.stations') }}">
+        Back to Stations
+    </a>
+
+</div>
+
+{% endblock %}
