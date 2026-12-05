@@ -1,13 +1,26 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>ChargeSpot Dashboard</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <h1>ChargeSpot</h1>
-    <h2>Welcome {{ role }}!</h2>
+{% block title %}Driver Dashboard - ChargeSpot{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <div class="dashboard-header">
+        <div>
+            <p class="welcome-text">
+                Welcome, {{ session.get('name', 'Driver') }}!
+            </p>
+            <h1>Driver Dashboard</h1>
+            <p class="subtitle">
+                Find charging stations and manage your vehicles.
+            </p>
+        </div>
+
+        <span class="admin-label">
+            <span class="admin-dot"></span>
+            Driver
+        </span>
+    </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
@@ -15,10 +28,47 @@
         {% endfor %}
     {% endwith %}
 
+    <div class="card">
+        <h2>Welcome to ChargeSpot</h2>
+        <p>
+            Discover charging stations and manage
+            your electric vehicle information.
+        </p>
+    </div>
+
+    <h2 class="section-heading">Driver Services</h2>
+
+    <div class="quick-grid">
+
+    <a class="quick-link" href="{{ url_for('driver.stations') }}">
+        Find Stations
+        <span class="quick-arrow">→</span>
+    </a>
+
+    <a class="quick-link" href="{{ url_for('driver.vehicles') }}">
+        My Vehicles
+        <span class="quick-arrow">→</span>
+    </a>
+
+   <a class="quick-link" href="{{ url_for('driver.station_map') }}">
+    Station Map
+    <span class="quick-arrow">→</span>
+</a>
+
+    <a class="quick-link" href="{{ url_for('driver.profile') }}">
+        My Profile
+        <span class="quick-arrow">→</span>
+    </a>
+
+</div>
+
+    <br>
+
     <form method="POST" action="{{ url_for('auth.logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
         <button type="submit">Logout</button>
     </form>
 
-</body>
-</html>
+</div>
+{% endblock %}

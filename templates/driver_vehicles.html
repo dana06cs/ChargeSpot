@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}My Vehicles - ChargeSpot{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>My Vehicles</h1>
+
+    <nav>
+        <a href="{{ url_for('driver_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('driver.stations') }}">Find Stations</a>
+        <a href="{{ url_for('driver.vehicles') }}">My Vehicles</a>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="{{ category }}">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card">
+
+        <h2>Add New Vehicle</h2>
+
+        <form method="POST">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label>Plate Number</label>
+            <input type="text" name="plateNumber"
+                   placeholder="Enter plate number" required>
+
+            <label>Connector Type</label>
+
+            <select name="connectorType" required>
+                <option value="">Select Connector</option>
+                <option value="Type 2">Type 2</option>
+                <option value="CCS2">CCS2</option>
+                <option value="CHAdeMO">CHAdeMO</option>
+                <option value="Type 1">Type 1</option>
+            </select>
+
+            <label>Battery Capacity (kWh)</label>
+
+            <input type="number" name="batteryCapacity"
+                   min="0.1" step="0.1"
+                   placeholder="Enter battery capacity" required>
+
+            <button type="submit">Add Vehicle</button>
+
+        </form>
+
+    </div>
+
+    <h2>Registered Vehicles ({{ vehicles|length }})</h2>
+
+    <div class="stations-grid">
+
+        {% for vehicle in vehicles %}
+
+        <div class="card station-card">
+
+            <div class="station-icon">EV</div>
+
+            <h3>{{ vehicle.plateNumber }}</h3>
+
+            <p>
+                <strong>Connector:</strong>
+                {{ vehicle.connectorType }}
+            </p>
+
+            <p>
+                <strong>Battery Capacity:</strong>
+                {{ vehicle.batteryCapacity }} kWh
+            </p>
+<a href="{{ url_for('driver.edit_vehicle',
+vehicle_id=vehicle.vehicleID) }}">
+    Edit Vehicle
+</a>
+            <form method="POST"
+      action="{{ url_for('driver.delete_vehicle',
+      vehicle_id=vehicle.vehicleID) }}"
+                  onsubmit="return confirm('Delete this vehicle?');">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit">Delete Vehicle</button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <div class="card">
+            <p>No vehicles registered yet.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

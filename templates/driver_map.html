@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Station Map - ChargeSpot{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<div class="container">
+
+    <h1>Station Map</h1>
+
+    <div class="card" style="margin-bottom: 30px;">
+        <a href="{{ url_for('driver_dashboard') }}">
+            Dashboard
+        </a>
+        &nbsp;&nbsp;&nbsp;
+        <a href="{{ url_for('driver.stations') }}">
+            Find Stations
+        </a>
+        &nbsp;&nbsp;&nbsp;
+        <a href="{{ url_for('driver.vehicles') }}">
+            My Vehicles
+        </a>
+        &nbsp;&nbsp;&nbsp;
+        <a href="{{ url_for('driver.profile') }}">
+            My Profile
+        </a>
+    </div>
+
+    <div class="card">
+        <h2>Charging Stations Map</h2>
+
+        <p>Explore charging station locations in Riyadh.</p>
+
+        <div id="map"
+             style="height: 500px; width: 100%;
+                    border-radius: 12px;">
+        </div>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="application/json" id="stations-data">
+    {{ stations | tojson }}
+</script>
+
+<script>
+    const map = L.map('map').setView(
+        [24.7136, 46.6753], 11
+    );
+
+    L.tileLayer(
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(map);
+
+   const stations = JSON.parse(
+    document.getElementById('stations-data').textContent
+);
+
+    stations.forEach(function(station) {
+        const popup = document.createElement('div');
+
+        const name = document.createElement('strong');
+        name.textContent = station.stationName;
+
+        const location = document.createElement('p');
+        location.textContent = station.location;
+
+        const link = document.createElement('a');
+        link.href = "{{ url_for('driver.stations') }}/"
+                    + station.stationID;
+        link.textContent = "View Station Details";
+
+        popup.append(name, location, link);
+
+        L.marker([
+            station.latitude,
+            station.longitude
+        ]).addTo(map).bindPopup(popup);
+    });
+</script>
+
+{% endblock %}
