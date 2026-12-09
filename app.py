@@ -7,7 +7,7 @@ from routes.auth import auth, role_required
 from routes.reservations import reservations
 from database import get_db_connection
 from datetime import datetime
-
+from routes.payment_history import payment_history
 
 load_dotenv()
 
@@ -20,7 +20,7 @@ csrf = CSRFProtect(app)
 app.register_blueprint(auth)
 app.register_blueprint(driver)
 app.register_blueprint(reservations)
-
+app.register_blueprint(payment_history)
 
 @app.route("/")
 def home():
