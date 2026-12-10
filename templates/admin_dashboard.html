@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Admin Dashboard{% endblock %}
@@ -19,12 +20,33 @@
     </div>
 
     <nav>
-        <a href="/admin">Dashboard</a>
-        <a href="/admin/stations">Manage Stations</a>
-        <a href="/admin/chargers">Manage Chargers</a>
-        <a href="/admin/users">Manage Users</a>
-        <a href="/admin/reports">Reports</a>
-        <a href="/logout">Logout</a>
+        <a href="/admin">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </a>
+
+        <a href="/admin/stations">
+            <i class="fa-solid fa-charging-station"></i> Manage Stations
+        </a>
+
+        <a href="/admin/chargers">
+            <i class="fa-solid fa-bolt"></i> Manage Chargers
+        </a>
+
+        <a href="/admin/users">
+            <i class="fa-solid fa-users"></i> Manage Users
+        </a>
+
+        <a href="/admin/reports">
+            <i class="fa-solid fa-chart-line"></i> Reports
+        </a>
+
+        <form method="POST" action="{{ url_for('auth.logout') }}"
+              style="margin-left: auto; margin-bottom: 0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+        </form>
     </nav>
 
     <div class="section-heading">
@@ -37,7 +59,9 @@
     <div class="stats-grid">
 
         <div class="stat-card">
-            <div class="stat-icon green">S</div>
+            <div class="stat-icon green">
+                <i class="fa-solid fa-charging-station"></i>
+            </div>
             <div>
                 <p class="stat-title">Total Stations</p>
                 <h3>{{ stats['total_stations'] }}</h3>
@@ -45,7 +69,9 @@
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon blue">C</div>
+            <div class="stat-icon blue">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
             <div>
                 <p class="stat-title">Total Chargers</p>
                 <h3>{{ stats['total_chargers'] }}</h3>
@@ -53,15 +79,19 @@
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon purple">U</div>
+            <div class="stat-icon purple">
+                <i class="fa-solid fa-users"></i>
+            </div>
             <div>
-                <p class="stat-title">Total Users</p>
+                <p class="stat-title">Total Drivers</p>
                 <h3>{{ stats['total_users'] }}</h3>
             </div>
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon orange">R</div>
+            <div class="stat-icon orange">
+                <i class="fa-solid fa-calendar-check"></i>
+            </div>
             <div>
                 <p class="stat-title">Total Reservations</p>
                 <h3>{{ stats['total_reservations'] }}</h3>
@@ -69,7 +99,9 @@
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon green">A</div>
+            <div class="stat-icon green">
+                <i class="fa-solid fa-battery-full"></i>
+            </div>
             <div>
                 <p class="stat-title">Available Chargers</p>
                 <h3>{{ stats['available_chargers'] }}</h3>
@@ -77,7 +109,9 @@
         </div>
 
         <div class="stat-card">
-            <div class="stat-icon gold">SAR</div>
+            <div class="stat-icon gold">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
             <div>
                 <p class="stat-title">Total Revenue</p>
                 <h3>{{ "%.2f"|format(stats['total_revenue'] or 0) }}</h3>
@@ -92,25 +126,39 @@
         <p class="subtitle">Choose a section to manage.</p>
 
         <div class="quick-grid">
+
             <a href="/admin/stations" class="quick-link">
-                <span>Manage Stations</span>
+                <span>
+                    <i class="fa-solid fa-charging-station"></i>
+                    Manage Stations
+                </span>
                 <span class="quick-arrow">→</span>
             </a>
 
             <a href="/admin/chargers" class="quick-link">
-                <span>Manage Chargers</span>
+                <span>
+                    <i class="fa-solid fa-bolt"></i>
+                    Manage Chargers
+                </span>
                 <span class="quick-arrow">→</span>
             </a>
 
             <a href="/admin/users" class="quick-link">
-                <span>Manage Users</span>
+                <span>
+                    <i class="fa-solid fa-users"></i>
+                    Manage Users
+                </span>
                 <span class="quick-arrow">→</span>
             </a>
 
             <a href="/admin/reports" class="quick-link">
-                <span>View Reports</span>
+                <span>
+                    <i class="fa-solid fa-chart-line"></i>
+                    View Reports
+                </span>
                 <span class="quick-arrow">→</span>
             </a>
+
         </div>
     </div>
 

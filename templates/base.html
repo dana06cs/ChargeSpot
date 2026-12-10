@@ -6,12 +6,34 @@
 
     <title>{% block title %}ChargeSpot{% endblock %}</title>
 
+    <link rel="icon" type="image/svg+xml"
+          href="{{ url_for('static', filename='images/favicon.svg') }}">
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
 <body>
+<div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+</div>
 
+<script>
+    setTimeout(function () {
+        document.querySelectorAll('.flash-message').forEach(function (message) {
+            message.remove();
+        });
+    }, 3000);
+</script>
     {% block content %}{% endblock %}
 
 </body>

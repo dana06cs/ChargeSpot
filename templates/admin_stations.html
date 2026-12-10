@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Manage Stations{% endblock %}
@@ -12,19 +13,52 @@
             <h1>Manage Stations</h1>
             <p class="subtitle">Add, view and manage your charging stations.</p>
         </div>
-        <div class="admin-label">ChargeSpot Admin</div>
+
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Administrator
+        </div>
     </div>
 
     <nav>
-        <a href="/admin">Dashboard</a>
-        <a href="/admin/stations">Manage Stations</a>
-        <a href="/admin/chargers">Manage Chargers</a>
-        <a href="/admin/users">Manage Users</a>
-        <a href="/admin/reports">Reports</a>
+        <a href="/admin">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </a>
+
+        <a href="/admin/stations">
+            <i class="fa-solid fa-charging-station"></i> Manage Stations
+        </a>
+
+        <a href="/admin/chargers">
+            <i class="fa-solid fa-bolt"></i> Manage Chargers
+        </a>
+
+        <a href="/admin/users">
+            <i class="fa-solid fa-users"></i> Manage Users
+        </a>
+
+        <a href="/admin/reports">
+            <i class="fa-solid fa-chart-line"></i> Reports
+        </a>
+
+        <form method="POST" action="{{ url_for('auth.logout') }}"
+              style="margin-left: auto; margin-bottom: 0;">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+
+        </form>
     </nav>
 
     <div class="section-heading">
-        <h2>Add New Station</h2>
+        <h2>
+            <i class="fa-solid fa-circle-plus"></i>
+            Add New Station
+        </h2>
         <p class="subtitle">Enter the station details below.</p>
     </div>
 
@@ -36,25 +70,39 @@
 
             <div class="form-grid">
                 <div>
-                    <label>Station Name</label>
+                    <label>
+                        <i class="fa-solid fa-charging-station"></i>
+                        Station Name
+                    </label>
+
                     <input type="text" name="stationName"
                            placeholder="Enter station name" required>
                 </div>
 
                 <div>
-                    <label>Location</label>
+                    <label>
+                        <i class="fa-solid fa-location-dot"></i>
+                        Location
+                    </label>
+
                     <input type="text" name="location"
                            placeholder="Enter station location" required>
                 </div>
             </div>
 
-            <button type="submit">+ Add Station</button>
+            <button type="submit">
+                <i class="fa-solid fa-plus"></i> Add Station
+            </button>
 
         </form>
     </div>
 
     <div class="section-heading">
-        <h2>All Stations</h2>
+        <h2>
+            <i class="fa-solid fa-charging-station"></i>
+            All Stations
+        </h2>
+
         <p class="subtitle">View and manage your registered stations.</p>
     </div>
 
@@ -65,31 +113,41 @@
             <div class="card station-card">
 
                 <div class="station-card-header">
-                    <div class="station-icon">S</div>
+
+                    <div class="station-icon">
+                        <i class="fa-solid fa-charging-station"></i>
+                    </div>
 
                     {% if station['status'] == 'Active' %}
                         <span class="status-badge active-status">
+                            <i class="fa-solid fa-circle-check"></i>
                             Active
                         </span>
                     {% else %}
                         <span class="status-badge inactive-status">
+                            <i class="fa-solid fa-circle-xmark"></i>
                             Inactive
                         </span>
                     {% endif %}
+
                 </div>
 
                 <h3>{{ station['stationName'] }}</h3>
 
                 <div class="station-info">
+
                     <p>
+                        <i class="fa-solid fa-hashtag"></i>
                         <strong>Station ID:</strong>
                         {{ station['stationID'] }}
                     </p>
 
                     <p>
+                        <i class="fa-solid fa-location-dot"></i>
                         <strong>Location:</strong>
                         {{ station['location'] }}
                     </p>
+
                 </div>
 
                 <form method="POST"
@@ -100,13 +158,19 @@
                            value="{{ csrf_token() }}">
 
                     {% if station['status'] == 'Active' %}
+
                         <button type="submit" class="danger-button">
+                            <i class="fa-solid fa-power-off"></i>
                             Deactivate Station
                         </button>
+
                     {% else %}
+
                         <button type="submit">
+                            <i class="fa-solid fa-circle-check"></i>
                             Activate Station
                         </button>
+
                     {% endif %}
 
                 </form>
@@ -116,8 +180,14 @@
         {% else %}
 
             <div class="card empty-state">
+
+                <i class="fa-solid fa-charging-station"
+                   style="font-size: 36px; color: #25483b;"></i>
+
                 <h3>No Stations Found</h3>
+
                 <p>Add your first charging station using the form above.</p>
+
             </div>
 
         {% endfor %}

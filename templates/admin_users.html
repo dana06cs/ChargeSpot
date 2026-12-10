@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Manage Users{% endblock %}
@@ -12,19 +13,53 @@
             <h1>Manage Users</h1>
             <p class="subtitle">View and manage registered ChargeSpot users.</p>
         </div>
-        <div class="admin-label">ChargeSpot Admin</div>
+
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Administrator
+        </div>
     </div>
 
     <nav>
-        <a href="/admin">Dashboard</a>
-        <a href="/admin/stations">Manage Stations</a>
-        <a href="/admin/chargers">Manage Chargers</a>
-        <a href="/admin/users">Manage Users</a>
-        <a href="/admin/reports">Reports</a>
+        <a href="/admin">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </a>
+
+        <a href="/admin/stations">
+            <i class="fa-solid fa-charging-station"></i> Manage Stations
+        </a>
+
+        <a href="/admin/chargers">
+            <i class="fa-solid fa-bolt"></i> Manage Chargers
+        </a>
+
+        <a href="/admin/users">
+            <i class="fa-solid fa-users"></i> Manage Users
+        </a>
+
+        <a href="/admin/reports">
+            <i class="fa-solid fa-chart-line"></i> Reports
+        </a>
+
+        <form method="POST" action="{{ url_for('auth.logout') }}"
+              style="margin-left: auto; margin-bottom: 0;">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit">
+                <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </button>
+
+        </form>
     </nav>
 
     <div class="section-heading">
-        <h2>All Users</h2>
+        <h2>
+            <i class="fa-solid fa-users"></i>
+            All Users
+        </h2>
+
         <p class="subtitle">Manage user accounts and their access status.</p>
     </div>
 
@@ -35,29 +70,49 @@
 
                 <thead>
                     <tr>
-                        <th>User</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Role</th>
-                        <th>Status</th>
-                        <th>Action</th>
+                        <th>
+                            <i class="fa-solid fa-user"></i> User
+                        </th>
+
+                        <th>
+                            <i class="fa-solid fa-envelope"></i> Email
+                        </th>
+
+                        <th>
+                            <i class="fa-solid fa-phone"></i> Phone
+                        </th>
+
+                        <th>
+                            <i class="fa-solid fa-shield-halved"></i> Role
+                        </th>
+
+                        <th>
+                            <i class="fa-solid fa-circle-check"></i> Status
+                        </th>
+
+                        <th>
+                            <i class="fa-solid fa-gear"></i> Action
+                        </th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    {% for user in users %}
+                    {% for user in users|sort(attribute='userID') %}
 
                         <tr>
                             <td>
                                 <div class="user-name">
+
                                     <div class="user-avatar">
-                                        {{ user['name'][0]|upper }}
+                                        <i class="fa-solid fa-user"></i>
                                     </div>
+
                                     <div>
                                         <strong>{{ user['name'] }}</strong>
                                         <small>#{{ user['userID'] }}</small>
                                     </div>
+
                                 </div>
                             </td>
 
@@ -67,25 +122,37 @@
 
                             <td>
                                 {% if user['role'] == 'Administrator' %}
+
                                     <span class="role-badge admin-role">
+                                        <i class="fa-solid fa-shield-halved"></i>
                                         Administrator
                                     </span>
+
                                 {% else %}
+
                                     <span class="role-badge driver-role">
+                                        <i class="fa-solid fa-car"></i>
                                         Driver
                                     </span>
+
                                 {% endif %}
                             </td>
 
                             <td>
                                 {% if user['isActive'] == 1 %}
+
                                     <span class="status-badge active-status">
+                                        <i class="fa-solid fa-circle-check"></i>
                                         Active
                                     </span>
+
                                 {% else %}
+
                                     <span class="status-badge inactive-status">
+                                        <i class="fa-solid fa-circle-xmark"></i>
                                         Inactive
                                     </span>
+
                                 {% endif %}
                             </td>
 
@@ -101,23 +168,32 @@
                                                value="{{ csrf_token() }}">
 
                                         {% if user['isActive'] == 1 %}
+
                                             <button type="submit"
                                                     class="small-danger-button">
+                                                <i class="fa-solid fa-user-slash"></i>
                                                 Deactivate
                                             </button>
+
                                         {% else %}
+
                                             <button type="submit"
                                                     class="small-action-button">
+                                                <i class="fa-solid fa-user-check"></i>
                                                 Activate
                                             </button>
+
                                         {% endif %}
 
                                     </form>
 
                                 {% else %}
+
                                     <span class="current-user-label">
+                                        <i class="fa-solid fa-user-shield"></i>
                                         Your Account
                                     </span>
+
                                 {% endif %}
                             </td>
                         </tr>
@@ -126,7 +202,12 @@
 
                         <tr>
                             <td colspan="6" class="empty-table">
-                                No users found.
+
+                                <i class="fa-solid fa-users"
+                                   style="font-size: 28px; color: #567361;"></i>
+
+                                <p>No users found.</p>
+
                             </td>
                         </tr>
 

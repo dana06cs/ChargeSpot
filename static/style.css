@@ -1207,3 +1207,607 @@ a {
     background: var(--primary-light);
     color: var(--primary);
 }
+/* ChargeSpot Icons */
+
+nav a i,
+nav button i {
+    margin-right: 7px;
+    font-size: 15px;
+}
+
+.stat-icon i {
+    font-size: 23px;
+}
+
+.quick-link i {
+    margin-right: 10px;
+    font-size: 17px;
+}
+
+/* ==================================
+   ChargeSpot - Login Redesign
+   ================================== */
+
+.cs-login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf1eb;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.cs-login-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    max-width: 1050px;
+    background: #ffffff;
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 15px 60px rgba(30, 60, 45, 0.09);
+}
+
+.cs-login .login-card {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 48px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.cs-login .login-icon {
+    background: #25483b;
+    color: white;
+    font-size: 27px;
+    border-radius: 16px;
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 15px;
+}
+
+.cs-input-wrapper {
+    position: relative;
+    margin-bottom: 18px;
+}
+
+.cs-input-wrapper > i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #809186;
+    font-size: 15px;
+    pointer-events: none;
+}
+
+.cs-login .cs-input-wrapper input {
+    width: 100%;
+    padding: 14px 42px;
+    margin: 0;
+    border: 1px solid #dce4dc;
+    border-radius: 10px;
+    background: #f8faf7;
+    box-sizing: border-box;
+}
+
+.cs-login .cs-input-wrapper input:focus {
+    outline: none;
+    border-color: #56866b;
+    box-shadow: 0 0 0 3px rgba(86, 134, 107, 0.12);
+}
+
+.cs-login .cs-password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    color: #809186;
+    border: none;
+    padding: 5px;
+    margin: 0;
+    width: auto;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+.cs-login .cs-password-toggle:hover {
+    background: transparent;
+    color: #25483b;
+}
+
+.cs-login .login-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: #25483b;
+    color: #ffffff;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.cs-login .login-button:hover {
+    background: #38634e;
+}
+
+.cs-login-visual {
+    background: linear-gradient(145deg, #315b48, #193b2d);
+    padding: 35px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.cs-visual-badge {
+    align-self: flex-start;
+    padding: 9px 14px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+.cs-visual-badge i {
+    margin-right: 6px;
+    color: #c6e4a7;
+}
+
+.cs-ev-image {
+    width: 100%;
+    height: 290px;
+    object-fit: contain;
+    margin: 20px 0;
+}
+
+.cs-visual-content h2 {
+    font-size: 34px;
+    line-height: 1.2;
+    color: #ffffff;
+    margin-bottom: 14px;
+}
+
+.cs-visual-content p {
+    color: #d0e1d5;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.cs-visual-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.cs-visual-features span {
+    padding: 9px 13px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 13px;
+}
+
+.cs-visual-features i {
+    margin-right: 5px;
+    color: #c6e4a7;
+}
+
+@media (max-width: 768px) {
+    .cs-login-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cs-login {
+        padding: 15px;
+    }
+
+    .cs-login .login-card {
+        padding: 30px 24px;
+    }
+
+    .cs-login-visual {
+        display: none;
+    }
+}
+/* Station Management Icons */
+
+.station-icon i {
+    font-size: 23px;
+}
+
+.station-info i {
+    color: #567361;
+    width: 18px;
+    margin-right: 5px;
+}
+
+.station-form-card label i {
+    color: #567361;
+    margin-right: 6px;
+}
+
+.station-form-card button i,
+.station-card button i {
+    margin-right: 6px;
+}
+
+.status-badge i {
+    margin-right: 4px;
+    font-size: 11px;
+}
+
+.section-heading h2 i {
+    color: #25483b;
+    margin-right: 8px;
+    font-size: 20px;
+}/* Charger Management Icons */
+
+.charger-icon {
+    background: #e2ebe0;
+    color: #25483b;
+}
+
+.charger-icon i {
+    font-size: 23px;
+}
+
+.charger-info i {
+    color: #567361;
+    width: 18px;
+    margin-right: 5px;
+}
+
+.charger-form-card label i,
+.charger-update label i {
+    color: #567361;
+    margin-right: 6px;
+}
+
+.charger-form-card button i,
+.charger-card button i {
+    margin-right: 6px;
+}select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2325483b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 18px center;
+    background-size: 14px;
+
+    padding-right: 45px;
+}/* User Management Icons */
+
+.user-avatar {
+    background: #e2ebe0;
+    color: #25483b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-avatar i {
+    font-size: 17px;
+}
+
+.users-table th i {
+    color: #567361;
+    margin-right: 6px;
+    font-size: 13px;
+}
+
+.users-table .role-badge i {
+    margin-right: 5px;
+    font-size: 12px;
+}
+
+.users-table .role-badge,
+.users-table .status-badge {
+    white-space: nowrap;
+}
+
+.users-table button i {
+    margin-right: 5px;
+}
+
+.users-table .current-user-label i {
+    color: #567361;
+    margin-right: 5px;
+}
+
+.users-table button,
+.users-table .current-user-label {
+    white-space: nowrap;
+}/* Flash Notifications */
+
+.flash-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    max-width: calc(100vw - 40px);
+}
+
+.flash-message {
+    background: #25483b;
+    color: white;
+    padding: 14px 22px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+}
+
+.flash-message.error,
+.flash-message.danger {
+    background: #a64d4d;
+}
+
+/* ==================================
+   ChargeSpot - Reports & Analytics
+   ================================== */
+
+.reports-page .stats-grid {
+    margin-bottom: 32px;
+}
+
+.reports-page .stat-icon i {
+    font-size: 22px;
+}
+
+/* Report Period Filter */
+
+.cs-report-filter {
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.cs-report-filter form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 0;
+}
+
+.cs-report-filter label {
+    margin: 0;
+    font-weight: 600;
+}
+
+.cs-report-filter select {
+    width: 240px;
+    max-width: 100%;
+    margin: 0;
+}
+
+.cs-report-filter label i {
+    color: #567361;
+    margin-right: 7px;
+}
+
+/* Analytics Grid */
+
+.cs-analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-bottom: 35px;
+    align-items: start;
+}
+
+.cs-report-panel {
+    padding: 24px;
+    min-width: 0;
+    margin: 0;
+}
+
+.cs-report-panel h3 {
+    color: #25483b;
+    font-size: 19px;
+    margin: 0 0 10px;
+}
+
+.cs-report-panel h3 i {
+    margin-right: 8px;
+    font-size: 18px;
+}
+
+.cs-report-description {
+    font-size: 13px;
+    color: #758278;
+    margin: 0 0 20px;
+}
+
+/* Chart Containers */
+
+.cs-chart-box {
+    position: relative;
+    min-height: 145px;
+    background: #f6f8f5;
+    border: 1px solid #e1e8e0;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.cs-chart-box.has-data {
+    height: 250px;
+    background: #ffffff;
+}
+
+.cs-chart-box canvas[hidden],
+.cs-chart-empty[hidden] {
+    display: none !important;
+}
+
+.cs-chart-empty {
+    min-height: 115px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+}
+
+.cs-chart-empty i {
+    font-size: 32px;
+    color: #91a599;
+}
+
+.cs-chart-empty p {
+    margin: 0;
+    font-size: 13px;
+    color: #758278;
+}
+
+/* Reports Tables */
+
+.reports-page .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.reports-page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.reports-page th {
+    background: #e6ece3;
+    color: #25483b;
+    padding: 13px;
+    text-align: left;
+}
+
+.reports-page td {
+    padding: 14px 13px;
+    border-bottom: 1px solid #edf0ec;
+}
+
+.reports-page tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.reports-page tbody tr:hover {
+    background: #f7f9f6;
+}
+
+.reports-page th i {
+    margin-right: 6px;
+    color: #567361;
+}
+
+/* Generate Report */
+
+.cs-generate-card {
+    padding: 24px;
+    margin-bottom: 30px;
+}
+
+.cs-generate-card label {
+    font-weight: 600;
+}
+
+.cs-generate-card label i {
+    color: #567361;
+    margin-right: 6px;
+}
+
+.cs-generate-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 12px;
+}
+
+.cs-generate-row select {
+    width: 280px;
+    max-width: 100%;
+    margin: 0;
+}
+
+.cs-generate-row button {
+    background: #25483b;
+    color: #ffffff;
+    margin: 0;
+    width: auto;
+    white-space: nowrap;
+}
+
+.cs-generate-row button i {
+    margin-right: 6px;
+}
+
+/* Previous Reports */
+
+.cs-previous-reports {
+    padding: 20px;
+    margin-bottom: 35px;
+}
+
+.cs-report-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e2ebe0;
+    color: #315a45;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Responsive Design */
+
+@media (max-width: 900px) {
+
+    .cs-analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .cs-report-filter form {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .cs-report-filter select,
+    .cs-generate-row select,
+    .cs-generate-row button {
+        width: 100%;
+    }
+
+    .cs-report-panel {
+        padding: 16px;
+    }
+
+    .cs-chart-box.has-data {
+        height: 220px;
+    }
+
+}

@@ -14,12 +14,6 @@
         <a href="{{ url_for('reservations.new_reservation') }}">Reserve a Charger</a>
     </nav>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <p class="reservation-message {{ category }}" role="status">{{ message }}</p>
-        {% endfor %}
-    {% endwith %}
-
     <section class="session-card card">
         <div class="session-title-row"><div><p class="welcome-text">{{ charging_session.stationName }}</p><h2>Charger {{ charging_session.chargerID }}</h2></div><span class="status-badge {% if charging_session.status == 'In Progress' %}occupied-status{% else %}active-status{% endif %}">{{ charging_session.status }}</span></div>
         <div class="session-summary-grid">
