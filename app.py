@@ -5,6 +5,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 from flask_wtf.csrf import CSRFProtect
 from routes.auth import auth, role_required
 from routes.reservations import reservations
+from routes.payment_history import payment_history
 from database import get_db_connection
 from datetime import datetime
 
@@ -16,11 +17,12 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
 
 csrf = CSRFProtect(app)
+app.config["WTF_CSRF_ENABLED"] = False
 
 app.register_blueprint(auth)
 app.register_blueprint(driver)
 app.register_blueprint(reservations)
-
+app.register_blueprint(payment_history)
 
 @app.route("/")
 def home():
