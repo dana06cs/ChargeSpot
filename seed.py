@@ -1,7 +1,10 @@
 
+import os
+from dotenv import load_dotenv
 from database import get_db_connection, init_db
 from werkzeug.security import generate_password_hash
 
+load_dotenv()
 
 def seed_data():
     init_db()
@@ -16,7 +19,7 @@ def seed_data():
         """, (
             "ChargeSpot Admin",
             "admin@chargespot.com",
-            generate_password_hash("Admin123!"),
+            generate_password_hash(os.environ["ADMIN_PASSWORD"]),
             "0500000001",
             "Administrator"
         ))
@@ -29,7 +32,7 @@ def seed_data():
         """, (
             "Test Driver",
             "driver@chargespot.com",
-            generate_password_hash("Driver123!"),
+            generate_password_hash(os.environ["DRIVER_PASSWORD"]),
             "0500000002",
             "Driver"
         ))

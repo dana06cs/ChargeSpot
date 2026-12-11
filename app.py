@@ -2,7 +2,7 @@ from routes.driver import driver
 import os
 from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFProtect, CSRFError
 from routes.auth import auth, role_required
 from routes.reservations import reservations
 from routes.payment_history import payment_history
@@ -13,10 +13,19 @@ load_dotenv()
 
 app = Flask(__name__)
 
-app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(32)
+app.secret_key = os.environ["SECRET_KEY"]
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.getenv("PRODUCTION") == "1"
+)
 
 csrf = CSRFProtect(app)
-app.config["WTF_CSRF_ENABLED"] = False
+@app.errorhandler(CSRFError)
+def handle_csrf_error(error):
+    flash("Your form has expired. Please try again.", "error")
+    return redirect(url_for("auth.login"))
 
 app.register_blueprint(auth)
 app.register_blueprint(driver)
@@ -25,7 +34,7 @@ app.register_blueprint(payment_history)
 
 @app.route("/")
 def home():
-    return "Welcome to ChargeSpot!"
+    return redirect(url_for("auth.login"))
 
 
 @app.route("/driver")
@@ -455,4 +464,4 @@ def admin_reports():
     )
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
