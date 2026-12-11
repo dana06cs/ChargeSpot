@@ -1,25 +1,129 @@
 {% extends "base.html" %}
-{% block title %}Payment Confirmation | ChargeSpot{% endblock %}
+
+{% block title %}Payment Method - ChargeSpot{% endblock %}
+
 {% block content %}
+
 <div class="container">
-    <div class="card">
-        <h1>Payment Confirmation</h1>
 
-        {% if payment.paymentStatus == 'Successful' %}
-            <p><strong>Payment completed successfully.</strong></p>
-        {% else %}
-            <p><strong>Payment failed. Please try again.</strong></p>
-            <a href="{{ url_for('payment_history.payment_page', session_id=payment.sessionID) }}">Retry Payment</a>
-        {% endif %}
+    <div class="dashboard-header">
+        <div>
+            <h1>Payment Method</h1>
+            <p class="subtitle">
+                Manage your preferred payment method.
+            </p>
+        </div>
 
-        <p><strong>Payment ID:</strong> {{ payment.paymentID }}</p>
-        <p><strong>Session ID:</strong> {{ payment.sessionID }}</p>
-        <p><strong>Amount:</strong> {{ "%.2f"|format(payment.amount) }} SAR</p>
-        <p><strong>Payment Method:</strong> {{ payment.paymentMethod }}</p>
-        <p><strong>Payment Date:</strong> {{ payment.paymentDate or "—" }}</p>
-        <p><strong>Payment Status:</strong> {{ payment.paymentStatus }}</p>
-
-        <a href="{{ url_for('payment_history.charging_payment_history') }}">View Charging & Payment History</a>
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Driver
+        </div>
     </div>
+
+    <nav>
+
+        <a href="{{ url_for('driver_dashboard') }}">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </a>
+
+        <a href="{{ url_for('driver.stations') }}">
+            <i class="fa-solid fa-charging-station"></i> Stations
+        </a>
+
+        <a href="{{ url_for('driver.vehicles') }}">
+            <i class="fa-solid fa-car"></i> My Vehicles
+        </a>
+
+        <a href="{{ url_for('reservations.my_reservations') }}">
+            <i class="fa-solid fa-calendar-check"></i> Reservations
+        </a>
+
+        <a href="{{ url_for('driver.profile') }}">
+            <i class="fa-solid fa-user"></i> My Profile
+        </a>
+
+        <form method="POST"
+              action="{{ url_for('auth.logout') }}"
+              style="margin-left: auto; margin-bottom: 0;">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+
+        </form>
+
+    </nav>
+
+    <div class="card">
+
+        <h2>
+            <i class="fa-solid fa-wallet"></i>
+            Preferred Payment Method
+        </h2>
+
+        <p class="subtitle">
+            Select your preferred method for future payments.
+        </p>
+
+        <p>
+            <i class="fa-solid fa-credit-card"></i>
+            <strong>Current payment method:</strong>
+            {{ saved_method or "Not selected" }}
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('payment_history.saved_payment_method') }}">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label for="paymentMethod">
+                Payment Method
+            </label>
+
+            <select name="paymentMethod" id="paymentMethod">
+
+                <option value="">
+                    No preferred payment method
+                </option>
+
+                {% for method in payment_methods %}
+
+                <option value="{{ method }}"
+                    {% if saved_method == method %}
+                    selected
+                    {% endif %}>
+
+                    {{ method }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Payment Method
+            </button>
+
+        </form>
+
+    </div>
+
+    <div style="margin-top: 24px;">
+
+        <a href="{{ url_for('driver_dashboard') }}">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+
+    </div>
+
 </div>
+
 {% endblock %}

@@ -9,40 +9,90 @@
 
 <div class="container">
 
-    <h1>Station Map</h1>
+    <div class="dashboard-header">
+        <div>
+            <h1>Station Map</h1>
+            <p class="subtitle">
+                Explore charging station locations in Riyadh.
+            </p>
+        </div>
 
-    <div class="card" style="margin-bottom: 30px;">
-        <a href="{{ url_for('driver_dashboard') }}">
-            Dashboard
-        </a>
-        &nbsp;&nbsp;&nbsp;
-        <a href="{{ url_for('driver.stations') }}">
-            Find Stations
-        </a>
-        &nbsp;&nbsp;&nbsp;
-        <a href="{{ url_for('driver.vehicles') }}">
-            My Vehicles
-        </a>
-        &nbsp;&nbsp;&nbsp;
-        <a href="{{ url_for('driver.profile') }}">
-            My Profile
-        </a>
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Driver
+        </div>
     </div>
 
-    <div class="card">
-        <h2>Charging Stations Map</h2>
+    <nav>
 
-        <p>Explore charging station locations in Riyadh.</p>
+        <a href="{{ url_for('driver_dashboard') }}">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </a>
+
+        <a href="{{ url_for('driver.stations') }}">
+            <i class="fa-solid fa-charging-station"></i> Stations
+        </a>
+
+        <a href="{{ url_for('driver.vehicles') }}">
+            <i class="fa-solid fa-car"></i> My Vehicles
+        </a>
+
+        <a href="{{ url_for('reservations.my_reservations') }}">
+            <i class="fa-solid fa-calendar-check"></i> Reservations
+        </a>
+
+        <a href="{{ url_for('driver.profile') }}">
+            <i class="fa-solid fa-user"></i> My Profile
+        </a>
+
+        <form method="POST"
+              action="{{ url_for('auth.logout') }}"
+              style="margin-left: auto; margin-bottom: 0;">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+
+        </form>
+
+    </nav>
+
+    <div class="card">
+
+        <h2>
+            <i class="fa-solid fa-map-location-dot"></i>
+            Charging Stations Map
+        </h2>
+
+        <p class="subtitle">
+            Select a station marker to view its location
+            and access station details.
+        </p>
 
         <div id="map"
              style="height: 500px; width: 100%;
                     border-radius: 12px;">
         </div>
+
+    </div>
+
+    <div style="margin-top: 24px;">
+
+        <a href="{{ url_for('driver_dashboard') }}">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+
     </div>
 
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script type="application/json" id="stations-data">
     {{ stations | tojson }}
 </script>
@@ -59,9 +109,9 @@
         }
     ).addTo(map);
 
-   const stations = JSON.parse(
-    document.getElementById('stations-data').textContent
-);
+    const stations = JSON.parse(
+        document.getElementById('stations-data').textContent
+    );
 
     stations.forEach(function(station) {
         const popup = document.createElement('div');

@@ -6,53 +6,101 @@
 
 <div class="container">
 
-    <h1>Find Charging Stations</h1>
+    <div class="dashboard-header">
+        <div>
+            <h1>Find Charging Stations</h1>
+            <p class="subtitle">
+                Search and explore available charging stations.
+            </p>
+        </div>
+
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Driver
+        </div>
+    </div>
 
     <nav>
+
         <a href="{{ url_for('driver_dashboard') }}">
-            Dashboard
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
         </a>
 
         <a href="{{ url_for('driver.stations') }}">
-            Find Stations
+            <i class="fa-solid fa-charging-station"></i> Stations
         </a>
+
+        <a href="{{ url_for('driver.vehicles') }}">
+            <i class="fa-solid fa-car"></i> My Vehicles
+        </a>
+
+        <a href="{{ url_for('reservations.my_reservations') }}">
+            <i class="fa-solid fa-calendar-check"></i> Reservations
+        </a>
+
+        <a href="{{ url_for('driver.profile') }}">
+            <i class="fa-solid fa-user"></i> My Profile
+        </a>
+
+        <form method="POST"
+              action="{{ url_for('auth.logout') }}"
+              style="margin-left: auto; margin-bottom: 0;">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+
+        </form>
+
     </nav>
 
     <div class="card">
 
-        <h2>Search & Filter</h2>
+        <h2>
+            <i class="fa-solid fa-filter"></i>
+            Search &amp; Filter
+        </h2>
 
         <form method="GET">
 
-            <label>Search</label>
-            <input type="text" name="search"
+            <label for="search">Search</label>
+
+            <input type="text" name="search" id="search"
                    value="{{ search }}"
                    placeholder="Station name or location">
 
             <div class="form-grid">
 
                 <div>
-                    <label>Connector Type</label>
+                    <label for="connector">Connector Type</label>
 
-                    <select name="connector">
+                    <select name="connector" id="connector">
+
                         <option value="">All Connectors</option>
 
                         {% for item in connectors %}
+
                         <option value="{{ item.connectorType }}"
                             {% if connector == item.connectorType %}
                             selected
                             {% endif %}>
                             {{ item.connectorType }}
                         </option>
+
                         {% endfor %}
 
                     </select>
                 </div>
 
                 <div>
-                    <label>Charging Type</label>
+                    <label for="charging_type">Charging Type</label>
 
-                    <select name="charging_type">
+                    <select name="charging_type" id="charging_type">
+
                         <option value="">All Types</option>
 
                         <option value="AC"
@@ -64,13 +112,15 @@
                             {% if charging_type == 'DC' %}
                             selected
                             {% endif %}>DC</option>
+
                     </select>
                 </div>
 
                 <div>
-                    <label>Availability</label>
+                    <label for="status">Availability</label>
 
-                    <select name="status">
+                    <select name="status" id="status">
+
                         <option value="">All Statuses</option>
 
                         {% for item in ['Available', 'Occupied',
@@ -84,14 +134,20 @@
                         </option>
 
                         {% endfor %}
+
                     </select>
                 </div>
 
             </div>
 
-            <button type="submit">Search</button>
+            <button type="submit">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Search
+            </button>
 
-            <a href="{{ url_for('driver.stations') }}">
+            <a href="{{ url_for('driver.stations') }}"
+               style="margin-left: 12px;">
+                <i class="fa-solid fa-rotate-left"></i>
                 Clear Filters
             </a>
 
@@ -99,7 +155,14 @@
 
     </div>
 
-    <h2>Search Results ({{ stations|length }} chargers)</h2>
+    <div class="section-heading">
+        <div>
+            <h2>Search Results ({{ stations|length }} chargers)</h2>
+            <p class="subtitle">
+                Select a station to view more details.
+            </p>
+        </div>
+    </div>
 
     <div class="stations-grid">
 
@@ -109,7 +172,9 @@
 
             <div class="station-card-header">
 
-                <div class="station-icon">CS</div>
+                <div class="station-icon">
+                    <i class="fa-solid fa-charging-station"></i>
+                </div>
 
                 <span class="status-badge
                     {% if station.status == 'Available' %}
@@ -133,29 +198,41 @@
             <div class="station-info">
 
                 <p>
+                    <i class="fa-solid fa-location-dot"></i>
                     <strong>Location:</strong>
                     {{ station.location }}
                 </p>
 
                 <p>
+                    <i class="fa-solid fa-plug"></i>
                     <strong>Connector:</strong>
                     {{ station.connectorType }}
                 </p>
 
                 <p>
+                    <i class="fa-solid fa-bolt"></i>
                     <strong>Charging Type:</strong>
                     {{ station.chargingType }}
                 </p>
 
                 <p>
+                    <i class="fa-solid fa-wallet"></i>
                     <strong>Price:</strong>
                     {{ station.pricePerKWh }} SAR/kWh
                 </p>
+
                 <a class="quick-link"
-   href="{{ url_for('driver.station_details',
-   station_id=station.stationID) }}">
-    View Details →
-</a>
+                   href="{{ url_for('driver.station_details',
+                   station_id=station.stationID) }}">
+
+                    <span>
+                        <i class="fa-solid fa-circle-info"></i>
+                        View Details
+                    </span>
+
+                    <span class="quick-arrow">→</span>
+
+                </a>
 
             </div>
 
@@ -164,7 +241,12 @@
         {% else %}
 
         <div class="card empty-state">
-            <p>No charging stations found.</p>
+
+            <p>
+                <i class="fa-solid fa-magnifying-glass"></i>
+                No charging stations found.
+            </p>
+
         </div>
 
         {% endfor %}
