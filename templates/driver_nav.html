@@ -1,0 +1,44 @@
+
+<nav aria-label="Driver navigation">
+
+    <a href="{{ url_for('driver_dashboard') }}">
+        <i class="fa-solid fa-gauge-high"></i>
+        Dashboard
+    </a>
+
+    <a href="{{ url_for('driver.stations') }}">
+        <i class="fa-solid fa-charging-station"></i>
+        Stations
+    </a>
+
+    <a href="{{ url_for('driver.vehicles') }}">
+        <i class="fa-solid fa-car"></i>
+        My Vehicles
+    </a>
+
+    <a href="{{ url_for('reservations.my_reservations') }}">
+        <i class="fa-solid fa-calendar-check"></i>
+        Reservations
+    </a>
+
+    <a href="{{ url_for('driver.profile') }}">
+        <i class="fa-solid fa-user"></i>
+        My Profile
+    </a>
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}"
+          style="margin-left: auto; margin-bottom: 0;">
+
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </button>
+
+    </form>
+
+</nav>
+

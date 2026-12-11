@@ -104,12 +104,17 @@
                         Battery Capacity (kWh)
                     </label>
 
-                    <input type="number"
-                           name="batteryCapacity"
-                           id="batteryCapacity"
-                           min="0.1" step="0.1"
-                           placeholder="Enter battery capacity"
-                           required>
+                    <input
+    type="text"
+    name="batteryCapacity"
+    inputmode="decimal"
+    dir="ltr"
+    lang="en"
+    placeholder="Enter battery capacity"
+    pattern="[0-9]+(\.[0-9]+)?"
+    oninput="this.value = this.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g, '.').replace(/[^0-9.]/g, '')"
+    required
+>
                 </div>
 
             </div>

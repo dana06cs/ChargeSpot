@@ -1,71 +1,263 @@
+
 {% extends "base.html" %}
 
 {% block title %}Reserve a Charger | ChargeSpot{% endblock %}
 
 {% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13"></script>
+
+<style>
+    .reservation-nav {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .reservation-nav i {
+        margin-right: 6px;
+    }
+
+    .reservation-nav .logout-form {
+        margin: 0 0 0 auto;
+    }
+
+    <form method="POST"
+      action="{{ url_for('auth.logout') }}"
+      style="margin-left: auto; margin-bottom: 0;">
+
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <button type="submit">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        Logout
+    </button>
+
+</form>
+
+    .reservation-form-card input[type="datetime-local"] {
+        direction: ltr;
+        text-align: left;
+        color-scheme: light;
+        width: 100%;
+    }
+
+    .reservation-form-card select {
+        appearance: none;
+        padding-right: 42px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23374151' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 18px center;
+    }
+
+    .reservation-price-note .stat-icon {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .reservation-submit i {
+        margin-right: 8px;
+    }
+
+    .reservation-form-card .reservation-submit {
+    width: auto;
+    min-width: 0;
+    padding: 11px 22px;
+    font-size: 14px;
+    border-radius: 8px;
+}
+.reservation-price-note {
+    padding: 12px 16px;
+    gap: 12px;
+    border-radius: 10px;
+    align-self: end;
+}
+
+.reservation-price-note .stat-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.reservation-price-note strong {
+    font-size: 14px;
+}
+
+.reservation-price-note p {
+    font-size: 12px;
+    margin: 4px 0 0;
+}
+
+</style>
+
 <main class="container">
+
     <header class="dashboard-header">
         <div>
             <p class="welcome-text">Driver Services</p>
-            <h1>Reserve a Charger</h1>
-            <p class="subtitle">Choose an active charger and reserve a time that works for you.</p>
-        </div>
-        <div class="admin-label"><span class="admin-dot"></span>Driver</div>
-    </header>
-    <nav aria-label="Driver navigation">
-        <a href="{{ url_for('driver_dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('reservations.my_reservations') }}">My Reservations</a>
-        <a href="{{ url_for('reservations.new_reservation') }}">Reserve a Charger</a>
-    </nav>
 
+            <h1>
+                <i class="fa-solid fa-calendar-plus"></i>
+                Reserve a Charger
+            </h1>
+
+            <p class="subtitle">
+                Choose an active charger and reserve a time that works for you.
+            </p>
+        </div>
+
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Driver
+        </div>
+    </header>
+
+    {% include "driver_nav.html" %}
 
     <section class="section-heading">
-        <h2>Booking Details</h2>
-        <p class="subtitle">Select a station, charger, and reservation period.</p>
+
+        <h2>
+            <i class="fa-solid fa-clipboard-list"></i>
+            Booking Details
+        </h2>
+
+        <p class="subtitle">
+            Select a station, charger, and reservation period.
+        </p>
+
     </section>
+
     <section class="card reservation-form-card">
-        <form method="post">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <form method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
 
             <div class="form-grid">
-            <div><label for="charger_id">Station and charger</label>
-            <select id="charger_id" name="charger_id" required>
-                <option value="">Select a charger</option>
-                {% for charger in chargers %}
-                    <option value="{{ charger.chargerID }}"
-                        {% if selected_charger|string == charger.chargerID|string %}selected{% endif %}>
-                        {{ charger.stationName }} — Charger {{ charger.chargerID }}
-                        ({{ charger.connectorType }}, {{ charger.chargingType }},
-                        {{ "%.2f"|format(charger.pricePerKWh) }} SAR/kWh)
-                    </option>
-                {% endfor %}
-            </select>
 
-            {% if not chargers %}
-                <p>No active chargers are available to reserve right now.</p>
-            {% endif %}
+                <div>
+
+                    <label for="charger_id">
+                        Station and charger
+                    </label>
+
+                    <select id="charger_id"
+                            name="charger_id"
+                            required>
+
+                        <option value="">Select a charger</option>
+
+                        {% for charger in chargers %}
+
+                        <option value="{{ charger.chargerID }}"
+                            {% if selected_charger|string == charger.chargerID|string %}
+                                selected
+                            {% endif %}>
+
+                            {{ charger.stationName }} — Charger {{ charger.chargerID }}
+                            ({{ charger.connectorType }}, {{ charger.chargingType }},
+                            {{ "%.2f"|format(charger.pricePerKWh) }} SAR/kWh)
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    {% if not chargers %}
+                        <p>
+                            No active chargers are available to reserve right now.
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                <div class="reservation-price-note">
+
+                    <span class="stat-icon green">
+                        <i class="fa-solid fa-bolt"></i>
+                    </span>
+
+                    <div>
+                        <strong>Live availability</strong>
+                        <p>
+                            Only active stations and chargers can be selected.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div>
+
+                    <label for="startTime">
+                        <i class="fa-regular fa-clock"></i>
+                        Start time
+                    </label>
+
+                    <input id="startTime"
+                           name="startTime"
+                           type="datetime-local"
+                           lang="en-US"
+                           dir="ltr"
+                           value="{{ start_value }}"
+                           min="{{ min_time }}"
+                           required>
+
+                </div>
+
+                <div>
+
+                    <label for="endTime">
+                        <i class="fa-regular fa-clock"></i>
+                        End time
+                    </label>
+
+                    <input id="endTime"
+                           name="endTime"
+                           type="datetime-local"
+                           lang="en-US"
+                           dir="ltr"
+                           value="{{ end_value }}"
+                           min="{{ min_time }}"
+                           required>
+
+                </div>
+
             </div>
 
-            <div class="reservation-price-note">
-                <span class="stat-icon green">⚡</span>
-                <div><strong>Live availability</strong><p>Only active stations and chargers can be selected.</p></div>
-            </div>
+            <button type="submit"
+                    class="reservation-submit"
+                    {% if not chargers %}disabled{% endif %}>
 
-            <div>
-            <label for="startTime">Start time</label>
-            <input id="startTime" name="startTime" type="datetime-local"
-                   value="{{ start_value }}" min="{{ min_time }}" required>
-            </div>
+                <i class="fa-solid fa-check-circle"></i>
+                Confirm reservation
 
-            <div>
-            <label for="endTime">End time</label>
-            <input id="endTime" name="endTime" type="datetime-local"
-                   value="{{ end_value }}" min="{{ min_time }}" required>
-            </div>
-            </div>
+            </button>
 
-            <button type="submit" class="reservation-submit" {% if not chargers %}disabled{% endif %}>Confirm reservation</button>
         </form>
+
     </section>
+
 </main>
+<script>
+    if (typeof flatpickr !== "undefined") {
+        flatpickr("#startTime, #endTime", {
+            enableTime: true,
+            dateFormat: "Y-m-d\\TH:i",
+            altInput: true,
+            altFormat: "d M Y - h:i K",
+            locale: "en",
+            minDate: {{ min_time | tojson }},
+            disableMobile: true,
+            minuteIncrement: 1,
+            time_24hr: false
+        });
+    }
+</script>
+
 {% endblock %}
