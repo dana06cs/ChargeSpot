@@ -8,7 +8,6 @@ from routes.reservations import reservations
 from routes.payment_history import payment_history
 from database import get_db_connection
 from datetime import datetime
-from routes.payment_history import payment_history
 
 load_dotenv()
 
