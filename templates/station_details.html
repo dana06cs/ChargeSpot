@@ -166,6 +166,21 @@
 
             </div>
 
+            {% if charger.status != 'Out of Service' %}
+            <a class="quick-link"
+               href="{{ url_for('reservations.new_reservation', charger_id=charger.chargerID) }}">
+                <span>
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    Reserve this charger
+                </span>
+                <span class="quick-arrow">→</span>
+            </a>
+            {% else %}
+            <p class="subtitle" aria-label="Charger unavailable">
+                This charger is currently out of service.
+            </p>
+            {% endif %}
+
         </div>
 
         {% else %}
