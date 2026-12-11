@@ -1,39 +1,339 @@
+
 {% extends "base.html" %}
+
 {% block title %}Payment | ChargeSpot{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h1>Complete Your Payment</h1>
 
+<style>
+    .payment-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        align-items: start;
+    }
 
-    <div class="card">
-        <h2>Charging Session Details</h2>
-        <p><strong>Session ID:</strong> {{ charging_session.sessionID }}</p>
-        <p><strong>Station:</strong> {{ charging_session.stationName }}</p>
-        <p><strong>Charger:</strong> {{ charging_session.connectorType }} ({{ charging_session.chargingType }})</p>
-        <p><strong>Energy Consumed:</strong> {{ "%.2f"|format(charging_session.energyConsumed) }} kWh</p>
-        <p><strong>Total Cost:</strong> {{ "%.2f"|format(charging_session.totalCost) }} SAR</p>
+    .payment-detail-row {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 15px 0;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: 14px;
+    }
 
-        {% if charging_session.paymentStatus == 'Failed' %}
-            <p><strong>Previous payment failed. You can try again.</strong></p>
-        {% endif %}
+    .payment-detail-row span {
+        color: #6b7280;
+    }
 
-        {% if charging_session.paymentStatus == 'Successful' %}
-            <p><strong>This session has already been paid.</strong></p>
-            <a href="{{ url_for('payment_history.payment_confirmation', payment_id=charging_session.paymentID) }}">View payment confirmation</a>
-        {% else %}
-            <form method="POST">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <label for="paymentMethod">Payment Method</label>
-                <select id="paymentMethod" name="paymentMethod" required>
-                    <option value="">Select a method</option>
-                    {% for method in payment_methods %}
-                    <option value="{{ method }}" {% if saved_method == method %}selected{% endif %}>{{ method }}</option>
-                    {% endfor %}
-                </select>
-                <button type="submit">Pay Now</button>
-            </form>
-            <p>Demo payment only. No real bank or card details are collected.</p>
-        {% endif %}
+    .payment-detail-row i {
+        width: 18px;
+        margin-right: 6px;
+    }
+
+    .payment-amount {
+        background: #f0f5f1;
+        border-radius: 12px;
+        padding: 22px;
+        margin: 20px 0;
+    }
+
+    .payment-amount strong {
+        display: block;
+        font-size: 30px;
+        color: #254c3c;
+        margin-top: 8px;
+    }
+
+    .payment-layout select {
+        appearance: none;
+        width: 100%;
+        padding-right: 42px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23374151' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 18px center;
+    }
+
+    .payment-demo-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #6b7280;
+        margin: 18px 0;
+    }
+
+    .payment-demo-option input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: #254c3c;
+    }
+
+    .payment-submit {
+        width: auto;
+        min-width: 0;
+        padding: 11px 20px;
+        font-size: 14px;
+        border-radius: 8px;
+    }
+
+    .payment-submit i {
+        margin-right: 6px;
+    }
+
+    .payment-notice {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f0f5f1;
+        padding: 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #254c3c;
+        margin-top: 20px;
+    }
+
+    .payment-error {
+        background: #fee2e2;
+        color: #b91c1c;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        font-size: 13px;
+    }
+
+    .payment-success {
+        background: #dcfce7;
+        color: #166534;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        font-size: 13px;
+    }
+
+    @media (max-width: 800px) {
+        .payment-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="container">
+
+    <header class="dashboard-header">
+
+        <div>
+            <p class="welcome-text">Payment Services</p>
+
+            <h1>
+                <i class="fa-solid fa-credit-card"></i>
+                Complete Your Payment
+            </h1>
+
+            <p class="subtitle">
+                Review your charging session and choose a payment method.
+            </p>
+        </div>
+
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Driver
+        </div>
+
+    </header>
+
+    {% include "driver_nav.html" %}
+
+    <div class="payment-layout">
+
+        <section class="card">
+
+            <h2>
+                <i class="fa-solid fa-receipt"></i>
+                Charging Summary
+            </h2>
+
+            <div class="payment-detail-row">
+
+                <span>
+                    <i class="fa-solid fa-hashtag"></i>
+                    Session ID
+                </span>
+
+                <strong>#{{ charging_session.sessionID }}</strong>
+
+            </div>
+
+            <div class="payment-detail-row">
+
+                <span>
+                    <i class="fa-solid fa-charging-station"></i>
+                    Station
+                </span>
+
+                <strong>{{ charging_session.stationName }}</strong>
+
+            </div>
+
+            <div class="payment-detail-row">
+
+                <span>
+                    <i class="fa-solid fa-plug"></i>
+                    Charger
+                </span>
+
+                <strong>
+                    {{ charging_session.connectorType }}
+                    ({{ charging_session.chargingType }})
+                </strong>
+
+            </div>
+
+            <div class="payment-detail-row">
+
+                <span>
+                    <i class="fa-solid fa-bolt"></i>
+                    Energy Consumed
+                </span>
+
+                <strong>
+                    {{ "%.2f"|format(charging_session.energyConsumed) }} kWh
+                </strong>
+
+            </div>
+
+            <div class="payment-amount">
+
+                <span>
+                    {% if charging_session.paymentStatus == 'Successful' %}
+                        Amount Paid
+                    {% else %}
+                        Total Amount Due
+                    {% endif %}
+                </span>
+
+                <strong>
+                    {{ "%.2f"|format(charging_session.totalCost) }}
+                    <small style="font-size: 16px;">SAR</small>
+                </strong>
+
+            </div>
+
+        </section>
+
+        <section class="card">
+
+            <h2>
+                <i class="fa-solid fa-wallet"></i>
+                Payment Method
+            </h2>
+
+            {% if charging_session.paymentStatus == 'Failed' %}
+
+                <div class="payment-error">
+
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    Previous payment failed. You can try again.
+
+                </div>
+
+            {% endif %}
+
+            {% if charging_session.paymentStatus == 'Successful' %}
+
+                <div class="payment-success">
+
+                    <i class="fa-solid fa-circle-check"></i>
+                    This session has already been paid.
+
+                </div>
+
+                <a class="button-link"
+                   href="{{ url_for('payment_history.payment_confirmation', payment_id=charging_session.paymentID) }}">
+
+                    <i class="fa-solid fa-receipt"></i>
+                    View Receipt
+
+                </a>
+
+            {% else %}
+
+                <p class="subtitle">
+                    Select your preferred payment method.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('payment_history.payment_page', session_id=charging_session.sessionID) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <label for="paymentMethod">
+                        Payment Method
+                    </label>
+
+                    <select id="paymentMethod"
+                            name="paymentMethod"
+                            required>
+
+                        <option value="">Select a method</option>
+
+                        {% for method in payment_methods %}
+
+                            <option value="{{ method }}"
+                                {% if saved_method == method %}
+                                    selected
+                                {% endif %}>
+
+                                {{ method }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <label class="payment-demo-option">
+
+                        <input type="checkbox"
+                               name="simulateFailure"
+                               value="yes">
+
+                        Simulate payment failure (testing only)
+
+                    </label>
+
+                    <button type="submit"
+                            class="payment-submit">
+
+                        <i class="fa-solid fa-lock"></i>
+                        Pay Now
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+            <div class="payment-notice">
+
+                <i class="fa-solid fa-shield-halved"></i>
+
+                <span>
+                    Demo payment only. No real bank or card
+                    details are collected.
+                </span>
+
+            </div>
+
+        </section>
+
     </div>
-</div>
+
+</main>
+
 {% endblock %}
+

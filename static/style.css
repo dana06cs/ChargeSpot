@@ -1811,3 +1811,42 @@ nav button i {
     }
 
 }
+.driver-hero {
+    position: relative;
+    min-height: 190px;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.driver-hero-image {
+    position: absolute;
+    right: 90px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 43%;
+    height: 190px;
+    object-fit: cover;
+    z-index: -1;
+    pointer-events: none;
+
+    mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        black 25%,
+        black 80%,
+        transparent 100%
+    );
+}
+
+@media (max-width: 900px) {
+    .driver-hero-image {
+        display: none;
+    }
+
+    .driver-hero {
+        min-height: auto;
+    }
+}
+.admin-hero-image {
+    right: 160px;
+}

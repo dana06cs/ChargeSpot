@@ -1,34 +1,399 @@
+
+
 {% extends "base.html" %}
-{% block title %}Reservation History | ChargeSpot{% endblock %}
+
+{% block title %}Charging & Payment History | ChargeSpot{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h1>Reservation History</h1>
-    <div class="card">
-        {% if reservations %}
-        <table>
-            <thead>
-                <tr>
-                    <th>Reservation ID</th><th>Station</th><th>Charger</th>
-                    <th>Reservation Date</th><th>Start</th><th>End</th><th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for item in reservations %}
-                <tr>
-                    <td>{{ item.reservationID }}</td>
-                    <td>{{ item.stationName }}</td>
-                    <td>{{ item.connectorType }} / {{ item.chargingType }}</td>
-                    <td>{{ item.startTime[:10] }}</td>
-                    <td>{{ item.startTime }}</td>
-                    <td>{{ item.endTime }}</td>
-                    <td>{{ item.status }}</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+
+<style>
+    .charging-history-table th,
+    .charging-history-table td {
+        vertical-align: middle;
+    }
+
+    .charging-history-table td {
+        font-size: 13px;
+    }
+
+    .history-date {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .history-date i {
+        width: 16px;
+        color: #6b7280;
+    }
+
+    .payment-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .payment-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .history-success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .history-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .history-failed {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .history-neutral {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+
+    .history-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .history-action-primary {
+        background: #254c3c;
+        color: white;
+    }
+
+    .history-action-primary:hover {
+        background: #1b382c;
+        color: white;
+    }
+
+    .history-action-secondary {
+        background: #f3f4f6;
+        color: #374151;
+        border: 1px solid #e5e7eb;
+    }
+
+    .history-action-secondary:hover {
+        background: #e5e7eb;
+        color: #374151;
+    }
+
+    .charging-history-empty {
+        text-align: center;
+        padding: 35px 20px;
+    }
+
+    .charging-history-empty-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 12px;
+        font-size: 22px;
+        margin-bottom: 12px;
+    }
+</style>
+
+<main class="container">
+
+    <header class="dashboard-header">
+
+        <div>
+            <p class="welcome-text">
+                Your ChargeSpot Activity
+            </p>
+
+            <h1>
+                <i class="fa-solid fa-receipt"></i>
+                Charging &amp; Payment History
+            </h1>
+
+            <p class="subtitle">
+                Review your charging sessions, energy usage,
+                costs and payment status.
+            </p>
+        </div>
+
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Driver
+        </div>
+
+    </header>
+
+    {% include "driver_nav.html" %}
+
+    <section class="section-heading">
+
+        <h2>
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            Charging Records
+        </h2>
+
+        <p class="subtitle">
+            View your charging sessions and associated payments.
+        </p>
+
+    </section>
+
+    <section class="card reservations-table-card">
+
+        {% if records %}
+
+            <div class="table-wrapper">
+
+                <table class="reservations-table charging-history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Session ID</th>
+                            <th>Station</th>
+                            <th>Charging time</th>
+                            <th>Energy used</th>
+                            <th>Total cost</th>
+                            <th>Session status</th>
+                            <th>Payment status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in records %}
+
+                        <tr>
+
+                            <td>
+                                <strong>#{{ item.sessionID }}</strong>
+                            </td>
+
+                            <td>
+                                <strong>{{ item.stationName }}</strong>
+                            </td>
+
+                            <td>
+
+                                <div class="history-date">
+
+                                    <div>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        Start:
+
+                                        <span class="formatted-date"
+                                              data-date="{{ item.startTime }}">
+                                            {{ item.startTime }}
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <i class="fa-regular fa-clock"></i>
+                                        End:
+
+                                        {% if item.endTime %}
+
+                                            <span class="formatted-date"
+                                                  data-date="{{ item.endTime }}">
+                                                {{ item.endTime }}
+                                            </span>
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+                                {{ "%.1f"|format(item.energyConsumed) }} kWh
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ "%.2f"|format(item.totalCost) }} SAR
+                                </strong>
+                            </td>
+
+                            <td>
+
+                                <span class="payment-status
+                                    {% if item.sessionStatus == 'Completed' %}
+                                        history-success
+                                    {% elif item.sessionStatus == 'In Progress' %}
+                                        history-pending
+                                    {% else %}
+                                        history-neutral
+                                    {% endif %}">
+
+                                    <span class="payment-status-dot"></span>
+                                    {{ item.sessionStatus }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <span class="payment-status
+                                    {% if item.paymentStatus == 'Successful' %}
+                                        history-success
+                                    {% elif item.paymentStatus == 'Failed' %}
+                                        history-failed
+                                    {% elif item.paymentStatus == 'Pending' %}
+                                        history-pending
+                                    {% else %}
+                                        history-neutral
+                                    {% endif %}">
+
+                                    <span class="payment-status-dot"></span>
+                                    {{ item.paymentStatus }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                {% if item.sessionStatus == 'In Progress' %}
+
+                                    <a href="{{ url_for('reservations.session_detail', session_id=item.sessionID) }}"
+                                       class="history-action history-action-secondary">
+
+                                        <i class="fa-solid fa-eye"></i>
+                                        View session
+
+                                    </a>
+
+                                {% elif item.sessionStatus == 'Completed' %}
+
+                                    {% if item.paymentStatus == 'Successful' and item.paymentID %}
+
+                                        <a href="{{ url_for('payment_history.payment_confirmation', payment_id=item.paymentID) }}"
+                                           class="history-action history-action-secondary">
+
+                                            <i class="fa-solid fa-receipt"></i>
+                                            View receipt
+
+                                        </a>
+
+                                    {% elif item.paymentStatus == 'Failed' %}
+
+                                        <a href="{{ url_for('payment_history.payment_page', session_id=item.sessionID) }}"
+                                           class="history-action history-action-primary">
+
+                                            <i class="fa-solid fa-rotate-right"></i>
+                                            Retry payment
+
+                                        </a>
+
+                                    {% else %}
+
+                                        <a href="{{ url_for('payment_history.payment_page', session_id=item.sessionID) }}"
+                                           class="history-action history-action-primary">
+
+                                            <i class="fa-solid fa-credit-card"></i>
+                                            Pay now
+
+                                        </a>
+
+                                    {% endif %}
+
+                                {% else %}
+
+                                    <span>—</span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
         {% else %}
-            <p>No past reservations found.</p>
+
+            <div class="charging-history-empty">
+
+                <span class="charging-history-empty-icon">
+                    <i class="fa-solid fa-receipt"></i>
+                </span>
+
+                <h3>No charging records yet</h3>
+
+                <p class="subtitle">
+                    Your charging sessions and payment records
+                    will appear here.
+                </p>
+
+            </div>
+
         {% endif %}
-    </div>
-</div>
+
+    </section>
+
+</main>
+
+<script>
+    document.querySelectorAll(".formatted-date").forEach(function (element) {
+
+        const rawDate = element.dataset.date;
+
+        if (!rawDate) return;
+
+        const date = new Date(rawDate.replace(" ", "T"));
+
+        if (Number.isNaN(date.getTime())) return;
+
+        const dateText = date.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+
+        const timeText = date.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+        });
+
+        element.textContent = dateText + " - " + timeText;
+
+    });
+</script>
+
 {% endblock %}
