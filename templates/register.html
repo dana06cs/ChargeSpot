@@ -1,39 +1,238 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - ChargeSpot</title>
-</head>
-<body>
 
-    <h1>ChargeSpot</h1>
-    <h2>Create an Account</h2>
+{% extends "base.html" %}
 
+{% block title %}Register - ChargeSpot{% endblock %}
 
-    <form method="POST" action="{{ url_for('auth.register') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% block content %}
 
-        <label for="name">Full Name</label><br>
-        <input type="text" id="name" name="name" required><br><br>
+<style>
+    .cs-register .login-card {
+        padding: 28px 32px;
+    }
 
-        <label for="email">Email</label><br>
-        <input type="email" id="email" name="email" required><br><br>
+    .cs-register .login-logo {
+        margin-bottom: 16px;
+    }
 
-        <label for="phoneNumber">Phone Number</label><br>
-        <input type="tel" id="phoneNumber" name="phoneNumber"><br><br>
+    .cs-register .cs-input-wrapper {
+        margin-bottom: 12px;
+    }
 
-        <label for="password">Password</label><br>
-        <input type="password" id="password" name="password"
-               minlength="8" required><br><br>
+    .cs-register .login-subtitle {
+        margin-bottom: 18px;
+    }
 
-        <label for="confirmPassword">Confirm Password</label><br>
-        <input type="password" id="confirmPassword"
-               name="confirmPassword" required><br><br>
+    .cs-register .register-text {
+        margin-top: 16px;
+    }
+</style>
 
-        <button type="submit">Register</button>
+<div class="login-page cs-login cs-register">
 
-    </form>
+    <div class="cs-login-layout">
 
-</body>
-</html>
+        <div class="login-card">
+
+            <div class="login-logo">
+                <div class="login-icon">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+
+                <h1>ChargeSpot</h1>
+                <p>Power your journey.</p>
+            </div>
+
+            <h2>Create an account</h2>
+
+            <p class="login-subtitle">
+                Enter your details to get started.
+            </p>
+
+            <form method="POST" action="{{ url_for('auth.register') }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label for="name">Full Name</label>
+
+                <div class="cs-input-wrapper">
+
+                    <i class="fa-regular fa-user"></i>
+
+                    <input type="text"
+                           id="name"
+                           name="name"
+                           placeholder="Enter your full name"
+                           autocomplete="name"
+                           required>
+
+                </div>
+
+                <label for="email">Email Address</label>
+
+                <div class="cs-input-wrapper">
+
+                    <i class="fa-regular fa-envelope"></i>
+
+                    <input type="email"
+                           id="email"
+                           name="email"
+                           placeholder="Enter your email"
+                           autocomplete="email"
+                           required>
+
+                </div>
+
+                <label for="phoneNumber">Phone Number</label>
+
+                <div class="cs-input-wrapper">
+
+                    <i class="fa-solid fa-phone"></i>
+
+                    <input type="tel"
+                           id="phoneNumber"
+                           name="phoneNumber"
+                           placeholder="Enter your phone number"
+                           autocomplete="tel">
+
+                </div>
+
+                <label for="password">Password</label>
+
+                <div class="cs-input-wrapper">
+
+                    <i class="fa-solid fa-lock"></i>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="At least 8 characters"
+                           autocomplete="new-password"
+                           minlength="8"
+                           required>
+
+                    <button type="button"
+                            class="cs-password-toggle"
+                            onclick="togglePassword('password', this)"
+                            aria-label="Show password">
+
+                        <i class="fa-regular fa-eye"></i>
+
+                    </button>
+
+                </div>
+
+                <label for="confirmPassword">Confirm Password</label>
+
+                <div class="cs-input-wrapper">
+
+                    <i class="fa-solid fa-lock"></i>
+
+                    <input type="password"
+                           id="confirmPassword"
+                           name="confirmPassword"
+                           placeholder="Confirm your password"
+                           autocomplete="new-password"
+                           required>
+
+                    <button type="button"
+                            class="cs-password-toggle"
+                            onclick="togglePassword('confirmPassword', this)"
+                            aria-label="Show password">
+
+                        <i class="fa-regular fa-eye"></i>
+
+                    </button>
+
+                </div>
+
+                <button type="submit" class="login-button">
+                    Create Account
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+            </form>
+
+            <p class="register-text">
+
+                Already have an account?
+
+                <a href="{{ url_for('auth.login') }}">
+                    Sign in
+                </a>
+
+            </p>
+
+        </div>
+
+        <div class="cs-login-visual">
+
+            <div class="cs-visual-badge">
+
+                <i class="fa-solid fa-leaf"></i>
+                The future is electric
+
+            </div>
+
+            <img class="cs-ev-image"
+                 src="{{ url_for('static', filename='images/ev-charging.png') }}"
+                 alt="Electric vehicle at a charging station">
+
+            <div class="cs-visual-content">
+
+                <h2>Charge smarter.<br>Drive further.</h2>
+
+                <p>
+                    Find, reserve and charge your electric
+                    vehicle. All in one place.
+                </p>
+
+                <div class="cs-visual-features">
+
+                    <span>
+                        <i class="fa-solid fa-location-dot"></i>
+                        Find
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-calendar-check"></i>
+                        Reserve
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-bolt"></i>
+                        Charge
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function togglePassword(inputId, button) {
+
+        const password = document.getElementById(inputId);
+        const icon = button.querySelector("i");
+
+        const isHidden = password.type === "password";
+
+        password.type = isHidden ? "text" : "password";
+
+        icon.className = isHidden
+            ? "fa-regular fa-eye-slash"
+            : "fa-regular fa-eye";
+
+        button.setAttribute(
+            "aria-label",
+            isHidden ? "Hide password" : "Show password"
+        );
+    }
+</script>
+
+{% endblock %}
