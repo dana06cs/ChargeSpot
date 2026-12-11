@@ -7,12 +7,15 @@
 
 <div class="container">
 
-    <div class="dashboard-header">
+    <div class="dashboard-header driver-hero">
         <div>
             <p class="welcome-text">Welcome back!</p>
             <h1>Admin Dashboard</h1>
             <p class="subtitle">Manage your ChargeSpot system from one place.</p>
         </div>
+        <img src="{{ url_for('static', filename='images/admin-banner.png') }}"
+     class="driver-hero-image admin-hero-image"
+     alt="ChargeSpot EV charging station">
         <div class="admin-label">
             <span class="admin-dot"></span>
             Administrator

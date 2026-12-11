@@ -6,7 +6,7 @@
 
 <div class="container">
 
-    <div class="dashboard-header">
+    <div class="dashboard-header driver-hero">
         <div>
             <p class="welcome-text">
                 Welcome, {{ session.get('name', 'Driver') }}!
@@ -16,7 +16,9 @@
                 Manage your charging experience from one place.
             </p>
         </div>
-
+        <img src="{{ url_for('static', filename='images/driver-banner.png') }}"
+     class="driver-hero-image"
+     alt="Electric sports car charging">
         <div class="admin-label">
             <span class="admin-dot"></span>
             Driver

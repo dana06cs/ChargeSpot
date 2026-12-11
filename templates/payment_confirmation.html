@@ -1,39 +1,325 @@
+
 {% extends "base.html" %}
-{% block title %}Payment | ChargeSpot{% endblock %}
+
+{% block title %}Payment Confirmation | ChargeSpot{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h1>Complete Your Payment</h1>
 
+<style>
+    .confirmation-card {
+        max-width: 650px;
+        margin: 25px auto;
+        padding: 32px;
+    }
 
-    <div class="card">
-        <h2>Charging Session Details</h2>
-        <p><strong>Session ID:</strong> {{ charging_session.sessionID }}</p>
-        <p><strong>Station:</strong> {{ charging_session.stationName }}</p>
-        <p><strong>Charger:</strong> {{ charging_session.connectorType }} ({{ charging_session.chargingType }})</p>
-        <p><strong>Energy Consumed:</strong> {{ "%.2f"|format(charging_session.energyConsumed) }} kWh</p>
-        <p><strong>Total Cost:</strong> {{ "%.2f"|format(charging_session.totalCost) }} SAR</p>
+    .confirmation-heading {
+        text-align: center;
+        margin-bottom: 25px;
+    }
 
-        {% if charging_session.paymentStatus == 'Failed' %}
-            <p><strong>Previous payment failed. You can try again.</strong></p>
-        {% endif %}
+    .confirmation-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        font-size: 30px;
+        margin-bottom: 15px;
+    }
 
-        {% if charging_session.paymentStatus == 'Successful' %}
-            <p><strong>This session has already been paid.</strong></p>
-            <a href="{{ url_for('payment_history.payment_confirmation', payment_id=charging_session.paymentID) }}">View payment confirmation</a>
-        {% else %}
-            <form method="POST">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <label for="paymentMethod">Payment Method</label>
-                <select id="paymentMethod" name="paymentMethod" required>
-                    <option value="">Select a method</option>
-                    {% for method in payment_methods %}
-                    <option value="{{ method }}" {% if saved_method == method %}selected{% endif %}>{{ method }}</option>
-                    {% endfor %}
-                </select>
-                <button type="submit">Pay Now</button>
-            </form>
-            <p>Demo payment only. No real bank or card details are collected.</p>
-        {% endif %}
-    </div>
-</div>
+    .confirmation-success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .confirmation-failed {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .confirmation-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .confirmation-amount {
+        background: #f0f5f1;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .confirmation-amount strong {
+        display: block;
+        font-size: 32px;
+        color: #254c3c;
+        margin-top: 8px;
+    }
+
+    .receipt-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 15px 0;
+        border-bottom: 1px solid #e5e7eb;
+        font-size: 14px;
+    }
+
+    .receipt-row span {
+        color: #6b7280;
+    }
+
+    .receipt-row i {
+        width: 20px;
+        margin-right: 5px;
+    }
+
+    .confirmation-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .confirmation-actions a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .confirmation-primary {
+        background: #254c3c;
+        color: white;
+    }
+
+    .confirmation-primary:hover {
+        background: #1b382c;
+        color: white;
+    }
+
+    .confirmation-secondary {
+        background: #f3f4f6;
+        color: #374151;
+        border: 1px solid #e5e7eb;
+    }
+</style>
+
+<main class="container">
+
+    <header class="dashboard-header">
+
+        <div>
+            <p class="welcome-text">Payment Services</p>
+
+            <h1>
+                <i class="fa-solid fa-receipt"></i>
+                Payment Confirmation
+            </h1>
+
+            <p class="subtitle">
+                Review your payment result and transaction details.
+            </p>
+        </div>
+
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Driver
+        </div>
+
+    </header>
+
+    {% include "driver_nav.html" %}
+
+    <section class="card confirmation-card">
+
+        <div class="confirmation-heading">
+
+            {% if payment.paymentStatus == 'Successful' %}
+
+                <span class="confirmation-icon confirmation-success">
+                    <i class="fa-solid fa-check"></i>
+                </span>
+
+                <h2>Payment Successful</h2>
+
+                <p class="subtitle">
+                    Your charging session has been paid successfully.
+                </p>
+
+            {% elif payment.paymentStatus == 'Failed' %}
+
+                <span class="confirmation-icon confirmation-failed">
+                    <i class="fa-solid fa-xmark"></i>
+                </span>
+
+                <h2>Payment Failed</h2>
+
+                <p class="subtitle">
+                    Your payment was unsuccessful. Please try again.
+                </p>
+
+            {% else %}
+
+                <span class="confirmation-icon confirmation-pending">
+                    <i class="fa-regular fa-clock"></i>
+                </span>
+
+                <h2>Payment Pending</h2>
+
+                <p class="subtitle">
+                    Your payment has not been completed yet.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <div class="confirmation-amount">
+
+            <span>
+                {% if payment.paymentStatus == 'Successful' %}
+                    Amount Paid
+                {% else %}
+                    Amount Due
+                {% endif %}
+            </span>
+
+            <strong>
+                {{ "%.2f"|format(payment.amount) }}
+                <small style="font-size: 16px;">SAR</small>
+            </strong>
+
+        </div>
+
+        <div class="receipt-row">
+            <span>
+                <i class="fa-solid fa-hashtag"></i>
+                Payment ID
+            </span>
+
+            <strong>#{{ payment.paymentID }}</strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>
+                <i class="fa-solid fa-bolt"></i>
+                Session ID
+            </span>
+
+            <strong>#{{ payment.sessionID }}</strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>
+                <i class="fa-solid fa-credit-card"></i>
+                Payment Method
+            </span>
+
+            <strong>{{ payment.paymentMethod }}</strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>
+                <i class="fa-regular fa-calendar"></i>
+                Payment Date
+            </span>
+
+            <strong class="formatted-date"
+                    data-date="{{ payment.paymentDate or '' }}">
+                {{ payment.paymentDate or '—' }}
+            </strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>
+                <i class="fa-solid fa-circle-info"></i>
+                Payment Status
+            </span>
+
+            <strong>
+                {{ payment.paymentStatus }}
+            </strong>
+        </div>
+
+        <div class="confirmation-actions">
+
+            {% if payment.paymentStatus != 'Successful' %}
+
+                <a class="confirmation-primary"
+                   href="{{ url_for('payment_history.payment_page', session_id=payment.sessionID) }}">
+
+                    <i class="fa-solid fa-rotate-right"></i>
+                    Retry Payment
+
+                </a>
+
+            {% endif %}
+
+            <a class="confirmation-secondary"
+               href="{{ url_for('payment_history.charging_payment_history') }}">
+
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Payment History
+
+            </a>
+
+            <a class="confirmation-primary"
+               href="{{ url_for('driver_dashboard') }}">
+
+                <i class="fa-solid fa-gauge-high"></i>
+                Dashboard
+
+            </a>
+
+        </div>
+
+        <p class="subtitle"
+           style="text-align: center; margin-top: 20px; font-size: 12px;">
+
+            <i class="fa-solid fa-shield-halved"></i>
+            Demo transaction. No real money was charged.
+
+        </p>
+
+    </section>
+
+</main>
+
+<script>
+    document.querySelectorAll(".formatted-date").forEach(function (element) {
+        const rawDate = element.dataset.date;
+
+        if (!rawDate) return;
+
+        const date = new Date(rawDate.replace(" ", "T"));
+
+        if (Number.isNaN(date.getTime())) return;
+
+        const dateText = date.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+
+        const timeText = date.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+        });
+
+        element.textContent = dateText + " - " + timeText;
+    });
+</script>
+
 {% endblock %}
