@@ -119,7 +119,8 @@ def my_reservations():
             LEFT JOIN ChargingSessions AS cs
                 ON cs.reservationID = r.reservationID
             WHERE r.driverID = ?
-            ORDER BY r.startTime
+  AND r.status IN ('Confirmed', 'Checked In')
+ORDER BY r.startTime
             """,
             (session["user_id"],),
         ).fetchall()

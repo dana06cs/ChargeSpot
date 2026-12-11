@@ -8,11 +8,7 @@
         <div><p class="welcome-text">Driver Services</p><h1>Change Reservation</h1><p class="subtitle">Choose a new time for this booking.</p></div>
         <div class="admin-label"><span class="admin-dot"></span>Driver</div>
     </header>
-    <nav aria-label="Driver navigation">
-        <a href="{{ url_for('driver_dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('reservations.my_reservations') }}">My Reservations</a>
-        <a href="{{ url_for('reservations.new_reservation') }}">Reserve a Charger</a>
-    </nav>
+    {% include "driver_nav.html" %}
 
 
     <section class="section-heading"><h2>Booking Details</h2><p class="subtitle">{{ reservation.stationName }} · Charger {{ reservation.chargerID }}</p></section>

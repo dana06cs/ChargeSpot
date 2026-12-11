@@ -1,22 +1,299 @@
+
 {% extends "base.html" %}
-{% block title %}Saved Payment Method | ChargeSpot{% endblock %}
+
+{% block title %}Reservation History | ChargeSpot{% endblock %}
+
 {% block content %}
-<div class="container">
-    <h1>Saved Payment Method</h1>
-    <div class="card">
-        <p>Choose a preferred payment method for future payments.</p>
-        <form method="POST">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <label for="paymentMethod">Preferred Method</label>
-            <select id="paymentMethod" name="paymentMethod">
-                <option value="">No saved method</option>
-                {% for method in payment_methods %}
-                <option value="{{ method }}" {% if saved_method == method %}selected{% endif %}>{{ method }}</option>
-                {% endfor %}
-            </select>
-            <button type="submit">Save Preference</button>
-        </form>
-        <p>Only the payment method type is saved. No card numbers or sensitive bank details are stored.</p>
-    </div>
-</div>
+
+<style>
+    .history-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .history-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .history-completed {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .history-cancelled {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .history-expired {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+
+    .history-time {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 13px;
+    }
+
+    .history-time i {
+        width: 16px;
+        color: #6b7280;
+    }
+
+    .history-station-details {
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-top: 5px;
+    }
+
+    .history-empty {
+        text-align: center;
+        padding: 35px 20px;
+    }
+
+    .history-empty-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 12px;
+        font-size: 22px;
+        margin-bottom: 12px;
+    }
+
+    .history-view-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.history-view-button:hover {
+    background: #e5e7eb;
+    color: #374151;
+}
+</style>
+
+<main class="container">
+
+    <header class="dashboard-header">
+        <div>
+            <p class="welcome-text">Your ChargeSpot Activity</p>
+
+            <h1>
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Reservation History
+            </h1>
+
+            <p class="subtitle">
+                Review your completed, cancelled, and expired reservations.
+            </p>
+        </div>
+
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Driver
+        </div>
+    </header>
+
+     {% include "driver_nav.html" %}
+
+    <section class="section-heading">
+
+        <h2>
+            <i class="fa-solid fa-calendar-days"></i>
+             Past Reservations
+        </h2>
+
+        <p class="subtitle">
+            View your previous bookings and their final status.
+        </p>
+
+    </section>
+
+    <section class="card reservations-table-card">
+
+        {% if reservations %}
+
+            <div class="table-wrapper">
+
+                <table class="reservations-table">
+
+                    <thead>
+                        <tr>
+                            <th>Reservation ID</th>
+                            <th>Station and charger</th>
+                            <th>Reservation time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in reservations %}
+
+                        <tr>
+
+                            <td>
+                                <strong>#{{ item.reservationID }}</strong>
+                            </td>
+
+                            <td>
+
+                                <strong>
+                                    {{ item.stationName }}
+                                </strong>
+
+                                <div class="history-station-details">
+                                    <i class="fa-solid fa-bolt"></i>
+                                    Charger {{ item.chargerID }}
+                                    · {{ item.connectorType }}
+                                    · {{ item.chargingType }}
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <div class="history-time">
+
+                                    <div>
+                                        <i class="fa-regular fa-calendar"></i>
+                                        Start:
+                                        <span class="formatted-date"
+                                              data-date="{{ item.startTime }}">
+                                            {{ item.startTime }}
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <i class="fa-regular fa-clock"></i>
+                                        End:
+                                        <span class="formatted-date"
+                                              data-date="{{ item.endTime }}">
+                                            {{ item.endTime }}
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <span class="history-status
+                                    {% if item.status == 'Completed' %}
+                                        history-completed
+                                    {% elif item.status == 'Cancelled' %}
+                                        history-cancelled
+                                    {% else %}
+                                        history-expired
+                                    {% endif %}">
+
+                                    <span class="history-status-dot"></span>
+                                    {{ item.status }}
+
+                                </span>
+
+                            </td>
+                            <td>
+    {% if item.status == 'Completed' and item.sessionID %}
+        <a href="{{ url_for('reservations.session_detail', session_id=item.sessionID) }}"
+           class="history-view-button">
+
+            <i class="fa-solid fa-eye"></i>
+            View session
+
+        </a>
+    {% else %}
+        <span>—</span>
+    {% endif %}
+</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="history-empty">
+
+                <span class="history-empty-icon">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </span>
+
+                <h3>No reservation history yet</h3>
+
+                <p class="subtitle">
+                    Your completed, cancelled, and expired
+                    reservations will appear here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<script>
+    document.querySelectorAll(".formatted-date").forEach(function (element) {
+
+        const rawDate = element.dataset.date;
+
+        if (!rawDate) return;
+
+        const date = new Date(rawDate.replace(" ", "T"));
+
+        if (Number.isNaN(date.getTime())) return;
+
+        const dateText = date.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+
+        const timeText = date.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+        });
+
+        element.textContent = dateText + " - " + timeText;
+
+    });
+</script>
+
 {% endblock %}
+

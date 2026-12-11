@@ -1,82 +1,470 @@
+
 {% extends "base.html" %}
 
 {% block title %}My Reservations | ChargeSpot{% endblock %}
 
 {% block content %}
-<main class="container">
-    <header class="dashboard-header">
-        <div>
-            <p class="welcome-text">Your ChargeSpot Activity</p>
-            <h1>My Reservations</h1>
-            <p class="subtitle">Review your bookings, check in, and open charging sessions.</p>
-        </div>
-        <div class="admin-label"><span class="admin-dot"></span>Driver</div>
-    </header>
-    <nav aria-label="Driver navigation">
-        <a href="{{ url_for('driver_dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('reservations.my_reservations') }}">My Reservations</a>
-        <a href="{{ url_for('reservations.new_reservation') }}">Reserve a Charger</a>
-    </nav>
 
+<style>
+    .reservation-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .reservation-status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .reservation-confirmed {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .reservation-checked-in {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .reservation-completed {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .reservation-cancelled {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .reservation-expired {
+        background: #f3f4f6;
+        color: #6b7280;
+    }
+
+    .reservation-time {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .reservation-time i {
+        width: 16px;
+        color: #6b7280;
+    }
+
+    .reservation-time-label {
+        color: #6b7280;
+        font-size: 12px;
+        margin-right: 5px;
+    }
+
+    .reservation-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .reservation-actions form {
+        margin: 0;
+    }
+
+    .reservations-table .reservation-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: auto;
+        min-width: 0;
+        padding: 8px 12px;
+        border: 1px solid transparent;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .reservations-table .action-primary {
+        background: #254c3c;
+        color: white;
+    }
+
+    .reservations-table .action-primary:hover {
+        background: #1b382c;
+        color: white;
+    }
+
+    .reservations-table .action-secondary {
+        background: #f3f4f6;
+        color: #374151;
+        border-color: #e5e7eb;
+    }
+
+    .reservations-table .action-secondary:hover {
+        background: #e5e7eb;
+    }
+
+    .reservations-table .action-danger {
+        background: #fff;
+        color: #b91c1c;
+        border-color: #fecaca;
+    }
+
+    .reservations-table .action-danger:hover {
+        background: #fee2e2;
+    }
+
+    .reservation-station-details {
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .reservation-new-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: auto;
+        padding: 11px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        background: #254c3c;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 20px;
+    }
+
+    .reservation-new-button:hover {
+        background: #1b382c;
+        color: white;
+    }
+
+    .reservation-empty-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 22px;
+    }
+</style>
+
+<main class="container">
+
+    <header class="dashboard-header">
+
+        <div>
+            <p class="welcome-text">
+                Your ChargeSpot Activity
+            </p>
+
+            <h1>
+                <i class="fa-solid fa-calendar-check"></i>
+                My Reservations
+            </h1>
+
+            <p class="subtitle">
+                Review your bookings, check in, and open charging sessions.
+            </p>
+        </div>
+
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Driver
+        </div>
+
+    </header>
+
+    {% include "driver_nav.html" %}
 
     <section class="section-heading">
-        <h2>Booking History</h2>
-        <p class="subtitle">Your bookings and their current status.</p>
-    </section>
-    <section class="card reservations-table-card">
-        {% if reservations %}
-            <div class="table-wrapper"><table class="reservations-table">
-                <thead>
-                    <tr>
-                        <th>Reservation ID</th>
-                        <th>Station and charger</th>
-                        <th>Reservation time</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in reservations %}
-                    <tr>
-                        <td>#{{ item.reservationID }}</td>
-                        <td>
-                            <strong>{{ item.stationName }}</strong><br>
-                            {{ item.location }}<br>
-                            Charger {{ item.chargerID }} · {{ item.connectorType }} · {{ item.chargingType }}
-                        </td>
-                        <td>{{ item.startTime }} – {{ item.endTime }}</td>
-                        <td>{{ item.status }}</td>
-                        <td>
-                            {% if item.status == 'Confirmed' %}
-                                <a href="{{ url_for('reservations.edit_reservation', reservation_id=item.reservationID) }}">Change time</a>
-                                <form method="post" action="{{ url_for('reservations.cancel_reservation', reservation_id=item.reservationID) }}">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button type="submit">Cancel</button>
-                                </form>
-                                <form method="post" action="{{ url_for('reservations.check_in', reservation_id=item.reservationID) }}">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button type="submit">Check in</button>
-                                </form>
-                            {% elif item.status == 'Checked In' and not item.sessionID %}
-                                <form method="post" action="{{ url_for('reservations.start_session', reservation_id=item.reservationID) }}">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button type="submit">Start charging</button>
-                                </form>
-                            {% elif item.sessionID %}
-                                <a href="{{ url_for('reservations.session_detail', session_id=item.sessionID) }}">View session</a>
-                            {% else %}
-                                <span>—</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table></div>
-        {% else %}
-            <div class="reservation-empty-state"><span class="reservation-empty-icon">⚡</span><h3>No reservations yet</h3><p>Reserve a charger to see your bookings here.</p></div>
-        {% endif %}
+
+        <h2>
+    <i class="fa-solid fa-calendar-check"></i>
+    Current Reservations
+</h2>
+
+<p class="subtitle">
+    Manage your upcoming and active reservations.
+</p>
+
     </section>
 
-    <a href="{{ url_for('reservations.new_reservation') }}" class="button-link">Reserve a Charger <span>→</span></a>
+    <section class="card reservations-table-card">
+
+        {% if reservations %}
+
+            <div class="table-wrapper">
+
+                <table class="reservations-table">
+
+                    <thead>
+                        <tr>
+                            <th>Reservation ID</th>
+                            <th>Station and charger</th>
+                            <th>Reservation time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in reservations %}
+
+                        <tr>
+
+                            <td>
+                                <strong>#{{ item.reservationID }}</strong>
+                            </td>
+
+                            <td>
+
+                                <strong>
+                                    {{ item.stationName }}
+                                </strong>
+
+                                <div class="reservation-station-details">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    {{ item.location }}
+
+                                    <br>
+
+                                    <i class="fa-solid fa-bolt"></i>
+                                    Charger {{ item.chargerID }}
+                                    · {{ item.connectorType }}
+                                    · {{ item.chargingType }}
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <div class="reservation-time">
+
+                                    <div>
+                                        <i class="fa-regular fa-calendar"></i>
+
+                                        <span class="reservation-time-label">
+                                            Start:
+                                        </span>
+
+                                        <span class="formatted-date"
+                                              data-date="{{ item.startTime }}">
+                                            {{ item.startTime }}
+                                        </span>
+                                    </div>
+
+                                    <div>
+                                        <i class="fa-regular fa-clock"></i>
+
+                                        <span class="reservation-time-label">
+                                            End:
+                                        </span>
+
+                                        <span class="formatted-date"
+                                              data-date="{{ item.endTime }}">
+                                            {{ item.endTime }}
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <span class="reservation-status
+                                    {% if item.status == 'Confirmed' %}
+                                        reservation-confirmed
+                                    {% elif item.status == 'Checked In' %}
+                                        reservation-checked-in
+                                    {% elif item.status == 'Completed' %}
+                                        reservation-completed
+                                    {% elif item.status == 'Cancelled' %}
+                                        reservation-cancelled
+                                    {% else %}
+                                        reservation-expired
+                                    {% endif %}">
+
+                                    <span class="reservation-status-dot"></span>
+                                    {{ item.status }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <div class="reservation-actions">
+
+                                    {% if item.status == 'Confirmed' %}
+
+                                        <a href="{{ url_for('reservations.edit_reservation', reservation_id=item.reservationID) }}"
+                                           class="reservation-action action-secondary">
+
+                                            <i class="fa-solid fa-pen"></i>
+                                            Change time
+
+                                        </a>
+
+                                        <form method="POST"
+                                              action="{{ url_for('reservations.cancel_reservation', reservation_id=item.reservationID) }}">
+
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit"
+                                                    class="reservation-action action-danger">
+
+                                                <i class="fa-solid fa-xmark"></i>
+                                                Cancel
+
+                                            </button>
+
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{{ url_for('reservations.check_in', reservation_id=item.reservationID) }}">
+
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit"
+                                                    class="reservation-action action-primary">
+
+                                                <i class="fa-solid fa-check"></i>
+                                                Check in
+
+                                            </button>
+
+                                        </form>
+
+                                    {% elif item.status == 'Checked In' and not item.sessionID %}
+
+                                        <form method="POST"
+                                              action="{{ url_for('reservations.start_session', reservation_id=item.reservationID) }}">
+
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit"
+                                                    class="reservation-action action-primary">
+
+                                                <i class="fa-solid fa-bolt"></i>
+                                                Start charging
+
+                                            </button>
+
+                                        </form>
+
+                                    {% elif item.sessionID %}
+
+                                        <a href="{{ url_for('reservations.session_detail', session_id=item.sessionID) }}"
+                                           class="reservation-action action-secondary">
+
+                                            <i class="fa-solid fa-eye"></i>
+                                            View session
+
+                                        </a>
+
+                                    {% else %}
+
+                                        <span>—</span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="reservation-empty-state">
+
+                <span class="reservation-empty-icon">
+                    <i class="fa-solid fa-calendar-plus"></i>
+                </span>
+
+                <h3>No reservations yet</h3>
+
+                <p>
+                    Reserve a charger to see your bookings here.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <a href="{{ url_for('reservations.new_reservation') }}"
+       class="reservation-new-button">
+
+        <i class="fa-solid fa-calendar-plus"></i>
+        Reserve a Charger
+
+    </a>
+
 </main>
+
+<script>
+    document.querySelectorAll(".formatted-date").forEach(function (element) {
+
+        const rawDate = element.dataset.date;
+
+        if (!rawDate) return;
+
+        const date = new Date(rawDate.replace(" ", "T"));
+
+        if (Number.isNaN(date.getTime())) return;
+
+        const dateText = date.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+
+        const timeText = date.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+        });
+
+        element.textContent = dateText + " - " + timeText;
+
+    });
+</script>
+
 {% endblock %}

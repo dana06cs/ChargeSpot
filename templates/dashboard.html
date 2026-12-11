@@ -3,6 +3,7 @@
 {% block title %}Driver Dashboard - ChargeSpot{% endblock %}
 
 {% block content %}
+
 <div class="container">
 
     <div class="dashboard-header">
@@ -12,57 +13,160 @@
             </p>
             <h1>Driver Dashboard</h1>
             <p class="subtitle">
-                Find charging stations and manage your vehicles.
+                Manage your charging experience from one place.
             </p>
         </div>
 
-        <span class="admin-label">
+        <div class="admin-label">
             <span class="admin-dot"></span>
             Driver
-        </span>
+        </div>
     </div>
+
+    <nav>
+
+        <a href="{{ url_for('driver_dashboard') }}">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </a>
+
+        <a href="{{ url_for('driver.stations') }}">
+            <i class="fa-solid fa-charging-station"></i> Stations
+        </a>
+
+        <a href="{{ url_for('driver.vehicles') }}">
+            <i class="fa-solid fa-car"></i> My Vehicles
+        </a>
+
+        <a href="{{ url_for('reservations.my_reservations') }}">
+            <i class="fa-solid fa-calendar-check"></i> Reservations
+        </a>
+
+        <a href="{{ url_for('driver.profile') }}">
+            <i class="fa-solid fa-user"></i> My Profile
+        </a>
+
+        <form method="POST"
+              action="{{ url_for('auth.logout') }}"
+              style="margin-left: auto; margin-bottom: 0;">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+
+        </form>
+
+    </nav>
 
     <div class="card">
+
         <h2>Welcome to ChargeSpot</h2>
+
         <p>
-            Discover charging stations and manage
-            your electric vehicle information.
+            Discover charging stations, manage your electric
+            vehicles, book charging sessions and track payments.
         </p>
+
     </div>
 
-    <h2 class="section-heading">Driver Services</h2>
+    <div class="quick-section">
 
-    <div class="quick-grid">
+        <h2>Driver Services</h2>
 
-    <a class="quick-link" href="{{ url_for('driver.stations') }}">
-        Find Stations
-        <span class="quick-arrow">→</span>
-    </a>
+        <p class="subtitle">
+            Choose a service to manage your charging experience.
+        </p>
 
-    <a class="quick-link" href="{{ url_for('driver.vehicles') }}">
-        My Vehicles
-        <span class="quick-arrow">→</span>
-    </a>
+        <div class="quick-grid">
 
-   <a class="quick-link" href="{{ url_for('driver.station_map') }}">
-    Station Map
-    <span class="quick-arrow">→</span>
-</a>
+            <a href="{{ url_for('driver.stations') }}"
+               class="quick-link">
+                <span>
+                    <i class="fa-solid fa-charging-station"></i>
+                    Find Stations
+                </span>
+                <span class="quick-arrow">→</span>
+            </a>
 
-    <a class="quick-link" href="{{ url_for('driver.profile') }}">
-        My Profile
-        <span class="quick-arrow">→</span>
-    </a>
+            <a href="{{ url_for('driver.vehicles') }}"
+               class="quick-link">
+                <span>
+                    <i class="fa-solid fa-car"></i>
+                    My Vehicles
+                </span>
+                <span class="quick-arrow">→</span>
+            </a>
+
+            <a href="{{ url_for('driver.station_map') }}"
+               class="quick-link">
+                <span>
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    Station Map
+                </span>
+                <span class="quick-arrow">→</span>
+            </a>
+
+            <a href="{{ url_for('driver.profile') }}"
+               class="quick-link">
+                <span>
+                    <i class="fa-solid fa-user"></i>
+                    My Profile
+                </span>
+                <span class="quick-arrow">→</span>
+            </a>
+
+            <a href="{{ url_for('reservations.new_reservation') }}"
+               class="quick-link">
+                <span>
+                    <i class="fa-solid fa-calendar-plus"></i>
+                    New Reservation
+                </span>
+                <span class="quick-arrow">→</span>
+            </a>
+
+            <a href="{{ url_for('reservations.my_reservations') }}"
+               class="quick-link">
+                <span>
+                    <i class="fa-solid fa-calendar-check"></i>
+                    My Reservations
+                </span>
+                <span class="quick-arrow">→</span>
+            </a>
+
+            <a href="{{ url_for('payment_history.reservation_history') }}"
+               class="quick-link">
+                <span>
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    Reservation History
+                </span>
+                <span class="quick-arrow">→</span>
+            </a>
+
+            <a href="{{ url_for('payment_history.charging_payment_history') }}"
+               class="quick-link">
+                <span>
+                    <i class="fa-solid fa-receipt"></i>
+                    Charging &amp; Payment History
+                </span>
+                <span class="quick-arrow">→</span>
+            </a>
+
+            <a href="{{ url_for('payment_history.saved_payment_method') }}"
+               class="quick-link">
+                <span>
+                    <i class="fa-solid fa-wallet"></i>
+                    Payment Method
+                </span>
+                <span class="quick-arrow">→</span>
+            </a>
+
+        </div>
+
+    </div>
 
 </div>
 
-    <br>
-
-    <form method="POST" action="{{ url_for('auth.logout') }}">
-        <input type="hidden" name="csrf_token"
-               value="{{ csrf_token() }}">
-        <button type="submit">Logout</button>
-    </form>
-
-</div>
 {% endblock %}

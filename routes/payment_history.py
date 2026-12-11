@@ -161,16 +161,21 @@ def reservation_history():
         reservations = conn.execute("""
             SELECT r.reservationID, r.startTime, r.endTime, r.status,
                    c.chargerID, c.connectorType, c.chargingType,
-                   st.stationName
+                   st.stationName, cs.sessionID
             FROM Reservations AS r
             JOIN Chargers AS c ON r.chargerID = c.chargerID
             JOIN ChargingStations AS st ON c.stationID = st.stationID
+            LEFT JOIN ChargingSessions AS cs
+                ON cs.reservationID = r.reservationID
             WHERE r.driverID = ?
               AND r.status IN ('Completed', 'Cancelled', 'Expired')
             ORDER BY r.startTime DESC
         """, (session["user_id"],)).fetchall()
 
-        return render_template("reservation_history.html", reservations=reservations)
+        return render_template(
+            "reservation_history.html",
+            reservations=reservations
+        )
     finally:
         conn.close()
 

@@ -6,58 +6,154 @@
 
 <div class="container">
 
-    <h1>Edit Vehicle</h1>
+    <div class="dashboard-header">
+        <div>
+            <h1>Edit Vehicle</h1>
+            <p class="subtitle">
+                Update your registered vehicle information.
+            </p>
+        </div>
+
+        <div class="admin-label">
+            <span class="admin-dot"></span>
+            Driver
+        </div>
+    </div>
 
     <nav>
-        <a href="{{ url_for('driver_dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('driver.vehicles') }}">My Vehicles</a>
-    </nav>
 
+        <a href="{{ url_for('driver_dashboard') }}">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+        </a>
+
+        <a href="{{ url_for('driver.stations') }}">
+            <i class="fa-solid fa-charging-station"></i> Stations
+        </a>
+
+        <a href="{{ url_for('driver.vehicles') }}">
+            <i class="fa-solid fa-car"></i> My Vehicles
+        </a>
+
+        <a href="{{ url_for('reservations.my_reservations') }}">
+            <i class="fa-solid fa-calendar-check"></i> Reservations
+        </a>
+
+        <a href="{{ url_for('driver.profile') }}">
+            <i class="fa-solid fa-user"></i> My Profile
+        </a>
+
+        <form method="POST"
+              action="{{ url_for('auth.logout') }}"
+              style="margin-left: auto; margin-bottom: 0;">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+
+        </form>
+
+    </nav>
 
     <div class="card">
 
-        <h2>Update Vehicle Information</h2>
+        <h2>
+            <i class="fa-solid fa-pen-to-square"></i>
+            Update Vehicle Information
+        </h2>
+
+        <p class="subtitle">
+            Edit the details of your electric vehicle.
+        </p>
 
         <form method="POST">
 
             <input type="hidden" name="csrf_token"
                    value="{{ csrf_token() }}">
 
-            <label>Plate Number</label>
+            <label for="plateNumber">Plate Number</label>
 
-            <input type="text" name="plateNumber"
-                   value="{{ vehicle.plateNumber }}" required>
+            <input type="text"
+                   name="plateNumber"
+                   id="plateNumber"
+                   value="{{ vehicle.plateNumber }}"
+                   required>
 
-            <label>Connector Type</label>
+            <div class="form-grid">
 
-            <select name="connectorType" required>
+                <div>
 
-                {% for connector in ["Type 2", "CCS2", "CHAdeMO", "Type 1"] %}
+                    <label for="connectorType">
+                        Connector Type
+                    </label>
 
-                <option value="{{ connector }}"
-                    {% if vehicle.connectorType == connector %}
-                    selected
-                    {% endif %}>
-                    {{ connector }}
-                </option>
+                    <select name="connectorType"
+                            id="connectorType" required>
 
-                {% endfor %}
+                        {% for connector in ["Type 2", "CCS2", "CHAdeMO", "Type 1"] %}
 
-            </select>
+                        <option value="{{ connector }}"
+                            {% if vehicle.connectorType == connector %}
+                            selected
+                            {% endif %}>
 
-            <label>Battery Capacity (kWh)</label>
+                            {{ connector }}
 
-            <input type="number" name="batteryCapacity"
-                   value="{{ vehicle.batteryCapacity }}"
-                   min="0.1" step="0.1" required>
+                        </option>
 
-            <button type="submit">Save Changes</button>
+                        {% endfor %}
 
-            <a href="{{ url_for('driver.vehicles') }}">
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label for="batteryCapacity">
+                        Battery Capacity (kWh)
+                    </label>
+
+                    <input type="text"
+       name="batteryCapacity"
+       id="batteryCapacity"
+       value="{{ vehicle.batteryCapacity }}"
+       inputmode="decimal"
+       dir="ltr"
+       lang="en"
+       pattern="[0-9]+(\.[0-9])?"
+       oninput="this.value = this.value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g, '.').replace(/[^0-9.]/g, '')"
+       required>
+
+                </div>
+
+            </div>
+
+            <button type="submit">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Changes
+            </button>
+
+            <a href="{{ url_for('driver.vehicles') }}"
+               style="margin-left: 12px;">
+
+                <i class="fa-solid fa-xmark"></i>
                 Cancel
+
             </a>
 
         </form>
+
+    </div>
+
+    <div style="margin-top: 24px;">
+
+        <a href="{{ url_for('driver.vehicles') }}">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to My Vehicles
+        </a>
 
     </div>
 
