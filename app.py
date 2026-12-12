@@ -1,3 +1,4 @@
+from time_utils import now_riyadh
 from routes.driver import driver
 import os
 from dotenv import load_dotenv
@@ -320,7 +321,7 @@ def admin_reports():
             VALUES (?, ?, ?)
         """, (
             session["user_id"],
-            datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            now_riyadh().strftime("%Y-%m-%d %H:%M:%S"),
             report_type
         ))
 
@@ -336,7 +337,7 @@ def admin_reports():
     if period not in ["Daily", "Weekly", "Monthly"]:
         period = "Monthly"
 
-    today = datetime.now().date()
+    today = now_riyadh().date()
 
     if period == "Daily":
         start_date = today

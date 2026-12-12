@@ -1,3 +1,4 @@
+from time_utils import now_riyadh
 """Isolated regression tests for Student 3's reservation and charging flow."""
 
 import tempfile
@@ -84,7 +85,7 @@ class Student3ReservationFlowTests(unittest.TestCase):
             conn.close()
 
     def test_booking_conflict_edit_ownership_cancel_and_rebook(self):
-        now = datetime.now()
+        now = now_riyadh()
         first_start = (now + timedelta(hours=1)).replace(second=0, microsecond=0)
         first_end = first_start + timedelta(minutes=30)
         first_response = self.book(self.driver, first_start, first_end)
@@ -140,7 +141,7 @@ class Student3ReservationFlowTests(unittest.TestCase):
         self.assertEqual(self.reservation_status(second_id), "Confirmed")
 
     def test_checkin_session_energy_cost_and_demo_payment(self):
-        start = (datetime.now() + timedelta(minutes=5)).replace(second=0, microsecond=0)
+        start = (now_riyadh() + timedelta(minutes=5)).replace(second=0, microsecond=0)
         end = start + timedelta(minutes=30)
         self.book(self.driver, start, end)
         conn = database.get_db_connection()
@@ -200,7 +201,7 @@ class Student3ReservationFlowTests(unittest.TestCase):
         self.assertEqual(payment["paymentStatus"], "Successful")
 
     def test_missed_booking_expires_when_reservation_page_is_used(self):
-        now = datetime.now()
+        now = now_riyadh()
         start = now - timedelta(minutes=16)
         end = now + timedelta(minutes=10)
         conn = database.get_db_connection()

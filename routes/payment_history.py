@@ -1,3 +1,4 @@
+from time_utils import now_riyadh
 from datetime import datetime
 
 from flask import (
@@ -48,7 +49,7 @@ def payment_page(session_id):
 
             # Demo payment simulation. The checkbox is for testing the Failed/retry flow only.
             new_status = "Failed" if simulate_failure else "Successful"
-            payment_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            payment_date = now_riyadh().strftime("%Y-%m-%d %H:%M:%S")
 
             existing_payment = conn.execute(
                 "SELECT paymentID, paymentStatus FROM Payments WHERE sessionID = ?",

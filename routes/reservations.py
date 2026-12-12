@@ -1,3 +1,4 @@
+from time_utils import now_riyadh
 from datetime import datetime, timedelta
 import sqlite3
 
@@ -27,7 +28,7 @@ def _parse_form_time(value):
 
 def _expire_missed_reservations(conn, now=None):
     """Expire confirmed bookings after the check-in grace window."""
-    now = now or datetime.now()
+    now = now or now_riyadh()
     cutoff = now - timedelta(minutes=CHECK_IN_GRACE_MINUTES)
     conn.execute(
         """
@@ -153,7 +154,7 @@ def new_reservation():
                 flash("Choose a charger, start time, and end time.", "error")
             elif end <= start:
                 flash("The end time must be later than the start time.", "error")
-            elif start <= datetime.now():
+            elif start <= now_riyadh():
                 flash("Choose a start time in the future.", "error")
             else:
                 charger = conn.execute(
@@ -209,7 +210,7 @@ def new_reservation():
             "reservation_new.html",
             chargers=chargers,
             selected_charger=selected_charger,
-            min_time=datetime.now().strftime("%Y-%m-%dT%H:%M"),
+            min_time=now_riyadh().strftime("%Y-%m-%dT%H:%M"),
             start_value=request.form.get("startTime", "") if request.method == "POST" else "",
             end_value=request.form.get("endTime", "") if request.method == "POST" else "",
         )
@@ -241,7 +242,7 @@ def edit_reservation(reservation_id):
                 flash("Choose both a start and end time.", "error")
             elif end <= start:
                 flash("The end time must be later than the start time.", "error")
-            elif start <= datetime.now():
+            elif start <= now_riyadh():
                 flash("Choose a start time in the future.", "error")
             else:
                 _expire_missed_reservations(conn)
@@ -283,7 +284,7 @@ def edit_reservation(reservation_id):
             end_value=row["endTime"].replace(" ", "T")[:16],
             form_start_value=request.form.get("startTime", "") if request.method == "POST" else "",
             form_end_value=request.form.get("endTime", "") if request.method == "POST" else "",
-            min_time=datetime.now().strftime("%Y-%m-%dT%H:%M"),
+            min_time=now_riyadh().strftime("%Y-%m-%dT%H:%M"),
         )
     finally:
         conn.close()
@@ -318,7 +319,7 @@ def check_in(reservation_id):
     try:
         _expire_missed_reservations(conn)
         row = _get_driver_reservation(conn, reservation_id, session["user_id"])
-        now = datetime.now()
+        now = now_riyadh()
         if row is None or row["status"] != "Confirmed":
             flash("This reservation cannot be checked in.", "error")
         else:
@@ -359,7 +360,7 @@ def start_session(reservation_id):
             flash("Check in to a valid reservation before starting a session.", "error")
             return redirect(url_for("reservations.my_reservations"))
 
-        now = datetime.now()
+        now = now_riyadh()
         reservation_start = datetime.fromisoformat(row["startTime"])
         reservation_end = datetime.fromisoformat(row["endTime"])
         earliest_start = reservation_start - timedelta(minutes=CHECK_IN_GRACE_MINUTES)
@@ -395,7 +396,7 @@ def start_session(reservation_id):
             INSERT INTO ChargingSessions (reservationID, startTime, status)
             VALUES (?, ?, 'In Progress')
             """,
-            (reservation_id, _as_db_time(datetime.now())),
+            (reservation_id, _as_db_time(now_riyadh())),
         )
         conn.execute(
             "UPDATE Chargers SET status = 'Occupied' WHERE chargerID = ?",
@@ -488,7 +489,7 @@ def end_session(session_id):
             return redirect(url_for("reservations.my_reservations"))
 
         total_cost = round(row["energyConsumed"] * row["pricePerKWh"], 2)
-        now = datetime.now()
+        now = now_riyadh()
         conn.execute(
             """
             UPDATE ChargingSessions
