@@ -1,42 +1,100 @@
-
-# ChargeSpot
+# ⚡ ChargeSpot
 
 Smart EV Charging Station Locator and Booking System.
 
 ## Project Overview
 
-ChargeSpot is a web application designed to help electric vehicle drivers locate charging stations, reserve chargers, manage charging sessions, and complete payments. Administrators can manage stations, chargers, users, and usage reports.
+ChargeSpot is a web-based application designed to help electric vehicle drivers locate charging stations, reserve chargers, manage charging sessions, and complete simulated payments.
+
+The system also provides administrators with a dedicated dashboard to manage charging stations, chargers, user accounts, and usage reports.
+
+ChargeSpot was developed as an academic project for the Software Engineering I course.
+
+## Live Demo
+
+The deployed ChargeSpot system is available at:
+
+https://chargespotksa.pythonanywhere.com/login
+
+The application is hosted on PythonAnywhere.
+
+Administrator credentials are provided privately for academic evaluation.
+
+## System Features
+
+### Driver Features
+
+- Account registration and authentication.
+- Profile management.
+- Vehicle management.
+- Charging station search and filtering.
+- Charger availability and details.
+- Charger reservation.
+- Reservation modification and cancellation.
+- Reservation check-in.
+- Charging session management.
+- Simulated energy consumption.
+- Automatic charging cost calculation.
+- Simulated payments.
+- Payment confirmation.
+- Preferred payment method management.
+- Reservation history.
+- Charging and payment history.
+
+### Administrator Features
+
+- Administrator dashboard.
+- System statistics.
+- Charging station management.
+- Station activation and deactivation.
+- Charger management.
+- Charger status management.
+- User account management.
+- Account activation and deactivation.
+- Daily, weekly, and monthly usage reports.
+- Reservation reports.
+- Charging session reports.
+- Revenue reports.
 
 ## Technologies
 
 - Python 3.13
 - Flask
 - SQLite
-- HTML
-- CSS
+- HTML5
+- CSS3
 - JavaScript
 - Jinja2
 - Flask-WTF
 - python-dotenv
+- Werkzeug
 - Git and GitHub
+- PythonAnywhere
 
 ## Project Structure
+
+The main project files and directories are organized as follows:
 
 ```text
 ChargeSpot/
 ├── routes/
 │   ├── __init__.py
-│   └── auth.py
+│   ├── auth.py
+│   ├── driver.py
+│   ├── reservations.py
+│   └── payment_history.py
 ├── templates/
-│   ├── register.html
-│   ├── login.html
-│   └── dashboard.html
 ├── static/
+│   ├── images/
 │   └── style.css
+├── tests/
+│   └── test_student3_reservation_flow.py
+├── docs/
 ├── app.py
 ├── database.py
 ├── schema.sql
 ├── seed.py
+├── time_utils.py
 ├── requirements.txt
 ├── .gitignore
 └── README.md
@@ -68,17 +126,19 @@ python -m venv .venv
 Generate a unique secret key:
 
 ```powershell
-python -c "import secrets; print(secrets.token_hex(32))"
+.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Create a `.env` file in the project root and add:
+Create a `.env` file in the project root:
 
 ```env
 SECRET_KEY=your_generated_secret_key
+PRODUCTION=0
 ```
 
 Replace the placeholder with your generated key.
-Never share or commit this file.
+
+Never share or commit the `.env` file.
 
 ### 5. Initialize the database
 
@@ -87,6 +147,8 @@ Never share or commit this file.
 ```
 
 ### 6. Insert sample data
+
+Configure any required local account environment variables according to `seed.py`, then run:
 
 ```powershell
 .\.venv\Scripts\python.exe seed.py
@@ -102,19 +164,23 @@ Open the following URL in your browser:
 
 http://127.0.0.1:5000/login
 
-## Demo Accounts
+## User Accounts and Access Control
 
-These accounts are for local development and testing only.
-
-### Administrator
-
-- Email: admin@chargespot.com
-- Password: Admin123!
+ChargeSpot supports two user roles:
 
 ### Driver
 
-- Email: driver@chargespot.com
-- Password: Driver123!
+Drivers can create their own accounts through the registration page and access the driver dashboard.
+
+### Administrator
+
+Administrator accounts are created in advance.
+
+Public registration does not allow users to create administrator accounts.
+
+Both roles use the same login page. After successful authentication, the system redirects each user to the appropriate dashboard according to their assigned role.
+
+Administrator credentials for the deployed application are shared privately for academic evaluation.
 
 ## Database
 
@@ -129,86 +195,122 @@ The application uses SQLite with the following tables:
 - Payments
 - UsageReports
 
-The database structure is defined in `schema.sql`.
+The database structure and relationships are defined in `schema.sql`.
 
-Each team member creates a local database using the
-provided initialization and seed scripts.
+Foreign key enforcement is enabled to maintain referential integrity.
 
-## Current Routes
+Each team member can initialize a separate local database using the provided database and seed scripts.
+
+## Main Application Routes
 
 | Route | Method | Purpose |
 |---|---|---|
-| / | GET | Temporary home page |
-| /register | GET, POST | User registration |
-| /login | GET, POST | User authentication |
-| /driver | GET | Temporary driver dashboard |
-| /admin | GET | Temporary administrator dashboard |
-| /logout | POST | User logout |
+| `/` | GET | Redirect to login |
+| `/register` | GET, POST | Driver registration |
+| `/login` | GET, POST | User authentication |
+| `/logout` | POST | User logout |
+| `/driver` | GET | Driver dashboard |
+| `/admin` | GET | Administrator dashboard |
+| `/reservations/` | GET | View reservations |
+| `/reservations/new` | GET, POST | Create a reservation |
+| `/driver/payment/<session_id>` | GET, POST | Complete a simulated payment |
+| `/driver/payment-method` | GET, POST | Manage preferred payment method |
+| `/driver/reservation-history` | GET | View reservation history |
+| `/driver/charging-history` | GET | View charging and payment history |
+| `/admin/stations` | GET, POST | Manage charging stations |
+| `/admin/chargers` | GET, POST | Manage chargers |
+| `/admin/users` | GET | Manage user accounts |
+| `/admin/reports` | GET, POST | View and generate reports |
 
-## Implemented Foundation Features
+## Security Features
 
-- User registration
-- Email uniqueness validation
-- Password validation and hashing
-- User login and logout
-- Session management
-- Role-based authorization
-- Disabled account verification
-- CSRF protection
-- Database initialization
-- Sample users, vehicles, stations, and chargers
+The application implements several security measures:
 
-## Development Guidelines
+- Password hashing using Werkzeug.
+- Role-based access control.
+- Protected driver and administrator routes.
+- Session-based authentication.
+- CSRF protection.
+- Server-side input validation.
+- Parameterized SQL queries.
+- User account status verification.
+- Record ownership verification.
+- Environment-based configuration.
+- Secure session cookie configuration for production.
+- HTTPS access through PythonAnywhere.
 
-- Use the existing database schema.
-- Preserve existing table and column names.
-- Use get_db_connection() from database.py.
-- Create separate Blueprints for each feature.
-- Store HTML files in templates/.
-- Store CSS, JavaScript, and images in static/.
-- Use the shared authentication decorators.
-- Protect driver pages with role_required("Driver").
-- Protect administrator pages with role_required("Administrator").
-- Verify record ownership when accessing user-specific data.
-- Include a CSRF token in every POST form.
+Sensitive configuration files and local database files are excluded from version control.
 
-```html
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+## Testing
+
+The system was tested through manual functional testing, integration testing, and automated regression testing.
+
+Testing covered:
+
+- Registration and authentication.
+- Role-based authorization.
+- Vehicle management.
+- Charging station search.
+- Reservation creation, modification, and cancellation.
+- Overlapping reservation prevention.
+- Reservation ownership verification.
+- Reservation expiration.
+- Charging session management.
+- Energy consumption and cost calculation.
+- Simulated payment processing.
+- Administrator management functions.
+- Reports and system statistics.
+
+Automated reservation flow tests can be executed using:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_student3_reservation_flow.py" -v
 ```
 
-- Use parameterized SQL queries.
-- Coordinate changes to shared files with the team.
-- Do not commit the local database, virtual environment, or secret key.
-- Test each feature before merging changes.
+## Deployment
+
+The first release of ChargeSpot is deployed on PythonAnywhere.
+
+The deployment uses:
+
+- Flask application with WSGI configuration.
+- SQLite database.
+- Environment variables for sensitive configuration.
+- HTTPS access.
+- Production session cookie settings.
+- Riyadh timezone for application timestamps.
+
+The deployed application can be accessed without installing the project locally.
 
 ## GitHub Collaboration
 
-Each team member should work on a separate branch.
+Git and GitHub were used for version control and team collaboration throughout the development process.
 
-Suggested branches:
+Team members developed their assigned features, integrated changes, resolved conflicts, and tested the combined application.
 
-- foundation-auth
-- driver-services
-- reservation-charging
-- admin-dashboard
-- payment-history
+## Current Project Status
 
-Test changes before submitting a pull request.
+**First Release – Phase 3 Completed**
 
-## Project Status
+- Project foundation and authentication implemented.
+- Driver services implemented.
+- Reservation and charging workflows implemented.
+- Simulated payment services implemented.
+- Administrator dashboard and management features implemented.
+- Usage reports implemented.
+- System integration and testing completed.
+- Application deployed on PythonAnywhere.
 
-The project foundation and authentication features
-have been implemented and manually tested.
-
-Driver services, reservations, charging sessions,
-payments, administration, reports, and the final
-user interface are under development.
-
-The current dashboards are temporary placeholders
-for integration with the remaining modules.
+ChargeSpot is an academic prototype. Charging activity and payment transactions are simulated for demonstration purposes.
 
 ## Academic Project
 
-Software Engineering I
-Imam Mohammed Ibn Saud Islamic University
-Computer Science Department
+**Course:** Software Engineering I
+
+**Department:** Computer Science
+
+**College:** College of Computer and Information Sciences
+
+**University:** Imam Mohammad Ibn Saud Islamic University
+
+**Academic Year:** 2026–2027
